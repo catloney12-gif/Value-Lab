@@ -1,607 +1,149 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Value Lab</title>
-<style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    font-family: "Trebuchet MS", "Avenir Next", sans-serif;
-    color: #f4eaff; min-height: 100vh; padding: 12px; overflow-x: hidden;
-    background: radial-gradient(ellipse at 50% 120%, #5b2a86 0%, #2a1457 40%, #0d0a2e 100%);
-    background-attachment: fixed;
-  }
-
-  /* ---------- animated night sky ---------- */
-  #sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  .stars { position: absolute; top: 0; left: 0; width: 2px; height: 2px; background: transparent; border-radius: 50%; }
-  .layer1 { animation: drift 120s linear infinite; }
-  .layer2 { animation: drift 80s linear infinite; }
-  .layer3 { animation: drift 50s linear infinite; }
-  @keyframes drift { from { transform: translateY(0); } to { transform: translateY(-2000px); } }
-  .twinkle { animation: tw 3s ease-in-out infinite; }
-  @keyframes tw { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
-  #moon {
-    position: absolute; top: 40px; right: 8%; width: 70px; height: 70px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #fffbe6, #ffe9a8 60%, #f5c96a);
-    box-shadow: 0 0 40px 12px rgba(255,233,168,.45), 0 0 120px 40px rgba(255,200,255,.2);
-    animation: moonfloat 8s ease-in-out infinite;
-  }
-  @keyframes moonfloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
-  .shoot {
-    position: absolute; width: 120px; height: 2px;
-    background: linear-gradient(90deg, rgba(255,255,255,0), #fff);
-    border-radius: 2px; opacity: 0; transform: rotate(-35deg);
-    animation: shoot 9s ease-in infinite;
-  }
-  @keyframes shoot {
-    0% { opacity: 0; transform: translate(0,0) rotate(-35deg); }
-    4% { opacity: 1; }
-    12% { opacity: 0; transform: translate(-380px, 270px) rotate(-35deg); }
-    100% { opacity: 0; transform: translate(-380px, 270px) rotate(-35deg); }
-  }
-
-  .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; }
-
-  /* ---------- header ---------- */
-  .top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  h1 {
-    margin: 0; font-size: 34px; letter-spacing: 4px; font-family: "Courier New", monospace; font-weight: bold;
-    color: #fff; text-shadow: 0 0 8px #ff6ec4, 0 0 20px #a56bff, 0 0 40px #3ec6ff;
-  }
-  .sub { font-size: 13px; opacity: .85; letter-spacing: 1px; }
-  .music { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25); padding: 6px 12px; border-radius: 999px; backdrop-filter: blur(6px); }
-  .music input { width: 90px; }
-  #audioStatus { font-size: 11px; opacity: .8; }
-
-  /* ---------- panels ---------- */
-  .row { display: flex; gap: 12px; flex-wrap: nowrap; margin-bottom: 12px; }
-  .panel {
-    flex: 1 1 0; min-width: 0; padding: 12px; border-radius: 20px;
-    background: rgba(25, 12, 70, .55); backdrop-filter: blur(8px);
-    border: 2px solid rgba(190,150,255,.5);
-    box-shadow: 0 0 18px rgba(165,107,255,.35), inset 0 0 18px rgba(165,107,255,.12);
-  }
-  .panel b { display: block; margin-bottom: 8px; font-size: 13px; letter-spacing: 3px; font-family: "Courier New", monospace; color: #7afcff; text-shadow: 0 0 8px #3ec6ff; }
-  canvas { display: block; width: 100%; height: auto; border-radius: 14px; background: #222; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 0 14px rgba(122,252,255,.35); }
-  #draw { touch-action: none; }
-  .tones { display: flex; gap: 8px; margin: 10px 0; }
-  .tone { flex: 1; height: 48px; border-radius: 14px; border: 4px solid rgba(255,255,255,.7); padding: 0; cursor: pointer; }
-  .tone.active { border-color: #ffd86f; box-shadow: 0 0 0 3px #ff6ec4, 0 0 18px #ff6ec4; }
-
-  /* ---------- buttons ---------- */
-  button.btn {
-    border: 0; color: #fff; padding: 10px 14px; margin: 3px 3px 3px 0; border-radius: 999px;
-    font-size: 14px; font-weight: bold; cursor: pointer; letter-spacing: .5px;
-    background: linear-gradient(90deg, #ff4fd0, #8b5cff);
-    box-shadow: 0 0 12px rgba(255,79,208,.6);
-  }
-  button.alt { background: linear-gradient(90deg, #22d3ee, #6366f1); box-shadow: 0 0 12px rgba(34,211,238,.55); }
-  button.warm { background: linear-gradient(90deg, #ffa640, #ff4f7a); box-shadow: 0 0 12px rgba(255,120,90,.55); }
-  button.go { background: linear-gradient(90deg, #22e6a0, #7ae582); box-shadow: 0 0 14px rgba(34,230,160,.6); color: #0b2b22; }
-  button.btn:active { transform: scale(.96); }
-
-  #timer { display: inline-block; font-size: 22px; font-weight: bold; font-family: "Courier New", monospace; padding: 4px 14px; border-radius: 999px; background: rgba(0,0,0,.45); border: 2px solid #7afcff; color: #7afcff; margin-left: 4px; text-shadow: 0 0 8px #3ec6ff; }
-  #timer.low { background: #d62246; border-color: #fff; color: #fff; }
-  #msg { font-size: 12px; opacity: .8; margin-top: 4px; }
-  #result { margin-top: 8px; font-size: 16px; font-weight: bold; color: #ffd86f; text-shadow: 0 0 8px rgba(255,216,111,.6); }
-  #answerRow, #feedback { display: none; }
-  .legend { font-size: 12px; opacity: .85; margin-top: 6px; }
-
-  /* ---------- feedback ---------- */
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 8px 4px; text-align: center; border-bottom: 1px solid rgba(190,150,255,.25); }
-  th { color: #7afcff; font-family: "Courier New", monospace; letter-spacing: 1px; }
-  .sw { display: inline-block; width: 22px; height: 22px; border-radius: 8px; border: 2px solid #fff; vertical-align: middle; }
-  .tip { margin: 8px 0; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.1); border-left: 4px solid #ff6ec4; font-size: 14px; }
-
-  /* ---------- mascot ---------- */
-  #mascot { position: fixed; right: 14px; bottom: 14px; z-index: 5; text-align: right; }
-  #face { display: inline-block; font-size: 44px; width: 72px; height: 72px; line-height: 72px; text-align: center; border-radius: 50%; background: rgba(255,255,255,.15); border: 3px solid #ff6ec4; box-shadow: 0 0 20px rgba(255,110,196,.7); animation: bob 3s ease-in-out infinite; backdrop-filter: blur(4px); }
-  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-  #bubble { display: inline-block; background: rgba(20,10,60,.85); border: 2px solid #7afcff; padding: 6px 12px; border-radius: 14px; font-size: 12px; margin-bottom: 8px; max-width: 190px; text-align: left; box-shadow: 0 0 12px rgba(122,252,255,.4); }
-</style>
-</head>
-<body>
-
-<!-- animated sky -->
-<div id="sky">
-  <div class="stars layer1" id="s1"></div>
-  <div class="stars layer2" id="s2"></div>
-  <div class="stars layer3" id="s3"></div>
-  <div id="moon"></div>
-  <div class="shoot" style="top:8%; left:92%"></div>
-  <div class="shoot" style="top:25%; left:70%; animation-delay:4.5s"></div>
-</div>
-
-<div class="wrap">
-<div class="top">
-  <div>
-    <h1>VALUE LAB</h1>
-    <div class="sub">TRAIN YOUR EYE &middot; FOUR TONES &middot; NO GUESSING</div>
-  </div>
-  <div class="music">
-    <button class="btn" id="musicBtn" style="margin:0">Music: off</button>
-    <input type="range" id="vol" min="0" max="100" value="60">
-    <span id="audioStatus"></span>
-  </div>
-</div>
-
-<div class="row">
-  <div class="panel">
-    <b>REFERENCE</b>
-    <canvas id="ref" width="400" height="400"></canvas>
-    <button class="btn" id="newRef">New random</button>
-    <button class="btn alt" id="uploadBtn">Upload photo</button>
-    <button class="btn warm" id="blurBtn">Squint</button>
-    <input type="file" id="file" accept="image/*" hidden>
-    <div id="msg"></div>
-  </div>
-
-  <div class="panel">
-    <b>YOUR VERSION</b>
-    <canvas id="draw" width="400" height="400"></canvas>
-    <div class="tones">
-      <button class="tone" id="t0" style="background:rgb(25,25,25)"></button>
-      <button class="tone" id="t1" style="background:rgb(90,90,90)"></button>
-      <button class="tone" id="t2" style="background:rgb(165,165,165)"></button>
-      <button class="tone active" id="t3" style="background:rgb(235,235,235)"></button>
-    </div>
-    <button class="btn alt" id="brushSmall">Small</button>
-    <button class="btn alt" id="brushBig">Big</button>
-    <button class="btn warm" id="undo">Undo</button>
-    <button class="btn warm" id="clear">Clear</button>
-    <div>
-      <button class="btn alt" id="hint">Hint</button>
-      <button class="btn go" id="check">Check my answer</button>
-    </div>
-    <div>
-      <button class="btn" id="timerBtn">5 min timer</button>
-      <span id="timer">5:00</span>
-    </div>
-    <div id="result"></div>
-  </div>
-</div>
-
-<div class="row" id="answerRow">
-  <div class="panel">
-    <b>ANSWER KEY</b>
-    <canvas id="answer" width="400" height="400"></canvas>
-  </div>
-  <div class="panel">
-    <b>YOUR MISTAKES</b>
-    <canvas id="diff" width="400" height="400"></canvas>
-    <div class="legend">Green = matched. Yellow = one tone off. Red = two or more off.</div>
-  </div>
-</div>
-
-<div class="panel" id="feedback">
-  <b>FEEDBACK BY TONE</b>
-  <table id="fbTable"></table>
-  <div id="tips"></div>
-</div>
-</div>
-
-<div id="mascot">
-  <div id="bubble">Hi! Let's study some values ✨</div><br>
-  <div id="face">🙂</div>
-</div>
-
-<script>
-// ---------- build the starfield ----------
-function makeStars(id, count, color) {
-  var shadows = [];
-  for (var i = 0; i < count; i++) {
-    var x = Math.floor(Math.random() * 2000);
-    var y = Math.floor(Math.random() * 4000);
-    shadows.push(x + 'px ' + y + 'px ' + color);
-  }
-  var el = document.getElementById(id);
-  el.style.boxShadow = shadows.join(',');
-}
-makeStars('s1', 160, 'rgba(255,255,255,.7)');
-makeStars('s2', 90, 'rgba(255,214,250,.9)');
-makeStars('s3', 50, 'rgba(180,240,255,1)');
-document.getElementById('s2').classList.add('twinkle');
-document.getElementById('s3').classList.add('twinkle');
-document.getElementById('s3').style.width = '3px';
-document.getElementById('s3').style.height = '3px';
-document.getElementById('s2').style.width = '3px';
-document.getElementById('s2').style.height = '3px';
-
-var SIZE = 400;
-var TONES = [25, 90, 165, 235];
-var NAMES = ['Darkest', 'Dark mid', 'Light mid', 'Lightest'];
-var ref = document.getElementById('ref');
-var draw = document.getElementById('draw');
-var answer = document.getElementById('answer');
-var diff = document.getElementById('diff');
-var rctx = ref.getContext('2d');
-var dctx = draw.getContext('2d');
-var actx = answer.getContext('2d');
-var fctx = diff.getContext('2d');
-var msg = document.getElementById('msg');
-
-var currentTone = 3, brush = 18, drawing = false, last = null;
-var answerLevels = null, refImg = null, blurred = false;
-var undoStack = [], timerId = null, secondsLeft = 300, hintOn = false;
-
-rctx.fillStyle = '#555';
-rctx.fillRect(0, 0, SIZE, SIZE);
-
-// ---------- mascot ----------
-function mascot(face, text) {
-  document.getElementById('face').textContent = face;
-  document.getElementById('bubble').textContent = text;
-}
-
-// ---------- tone buttons ----------
-function pickTone(i) {
-  currentTone = i;
-  for (var k = 0; k < 4; k++) document.getElementById('t' + k).classList.remove('active');
-  document.getElementById('t' + i).classList.add('active');
-}
-for (var k = 0; k < 4; k++) {
-  (function (i) { document.getElementById('t' + i).onclick = function () { pickTone(i); }; })(k);
-}
-
-// ---------- undo ----------
-function saveUndo() {
-  undoStack.push(dctx.getImageData(0, 0, SIZE, SIZE));
-  if (undoStack.length > 30) undoStack.shift();
-}
-document.getElementById('undo').onclick = function () {
-  if (undoStack.length) dctx.putImageData(undoStack.pop(), 0, 0);
-};
-
-// ---------- drawing ----------
-function resetCanvas() {
-  dctx.fillStyle = 'rgb(235,235,235)';
-  dctx.fillRect(0, 0, SIZE, SIZE);
-  undoStack = [];
-  hintOn = false;
-  document.getElementById('answerRow').style.display = 'none';
-  document.getElementById('feedback').style.display = 'none';
-  document.getElementById('result').textContent = '';
-}
-function pos(e) {
-  var r = draw.getBoundingClientRect();
-  return { x: (e.clientX - r.left) * (SIZE / r.width), y: (e.clientY - r.top) * (SIZE / r.height) };
-}
-function stroke(e) {
-  var p = pos(e);
-  var v = TONES[currentTone];
-  var col = 'rgb(' + v + ',' + v + ',' + v + ')';
-  dctx.strokeStyle = col; dctx.fillStyle = col;
-  dctx.lineWidth = brush * 2; dctx.lineCap = 'round';
-  if (last) {
-    dctx.beginPath(); dctx.moveTo(last.x, last.y); dctx.lineTo(p.x, p.y); dctx.stroke();
-  } else {
-    dctx.beginPath(); dctx.arc(p.x, p.y, brush, 0, Math.PI * 2); dctx.fill();
-  }
-  last = p;
-}
-draw.addEventListener('pointerdown', function (e) {
-  e.preventDefault();
-  saveUndo();
-  drawing = true; last = null;
-  try { draw.setPointerCapture(e.pointerId); } catch (err) {}
-  stroke(e);
-  mascot('🎨', 'Ooh, nice strokes!');
-});
-draw.addEventListener('pointermove', function (e) { if (drawing) { e.preventDefault(); stroke(e); } });
-draw.addEventListener('pointerup', function () { drawing = false; last = null; });
-draw.addEventListener('pointercancel', function () { drawing = false; last = null; });
-draw.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
-draw.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
-
-document.getElementById('brushSmall').onclick = function () { brush = 8; };
-document.getElementById('brushBig').onclick = function () { brush = 22; };
-document.getElementById('clear').onclick = function () { saveUndo(); dctx.fillStyle = 'rgb(235,235,235)'; dctx.fillRect(0, 0, SIZE, SIZE); };
-
-// ---------- references ----------
-function paintReference() {
-  if (!refImg) return;
-  var s = Math.max(SIZE / refImg.width, SIZE / refImg.height);
-  var w = refImg.width * s, h = refImg.height * s;
-  rctx.filter = 'none';
-  rctx.drawImage(refImg, (SIZE - w) / 2, (SIZE - h) / 2, w, h);
-}
-function loadImage(src, remote) {
-  var img = new Image();
-  if (remote) img.crossOrigin = 'anonymous';
-  img.onload = function () {
-    refImg = img; blurred = false;
-    document.getElementById('blurBtn').textContent = 'Squint';
-    paintReference();
-    try {
-      rctx.getImageData(0, 0, 1, 1);
-      computeAnswer();
-      msg.textContent = '';
-    } catch (err) {
-      msg.textContent = 'That photo could not be read. Try Upload photo instead.';
-    }
-    resetCanvas();
-    mascot('🙂', 'New reference! Find your 4 tones.');
-  };
-  img.onerror = function () {
-    msg.textContent = 'Random photo could not load. Tap Upload photo and pick one from your iPad.';
-  };
-  img.src = src;
-}
-function newRandom() {
-  msg.textContent = 'Loading...';
-  var seed = Math.floor(Math.random() * 1000000000);
-  loadImage('https://picsum.photos/seed/' + seed + '/600/600', true);
-}
-document.getElementById('newRef').onclick = newRandom;
-document.getElementById('uploadBtn').onclick = function () { document.getElementById('file').click(); };
-document.getElementById('file').onchange = function (e) {
-  var f = e.target.files[0];
-  if (!f) return;
-  loadImage(URL.createObjectURL(f), false);
-};
-
-document.getElementById('blurBtn').onclick = function () {
-  if (!refImg) return;
-  blurred = !blurred;
-  var s = Math.max(SIZE / refImg.width, SIZE / refImg.height);
-  var w = refImg.width * s, h = refImg.height * s;
-  rctx.filter = blurred ? 'blur(10px)' : 'none';
-  rctx.drawImage(refImg, (SIZE - w) / 2, (SIZE - h) / 2, w, h);
-  rctx.filter = 'none';
-  this.textContent = blurred ? 'Unsquint' : 'Squint';
-  mascot('😌', blurred ? 'Squinting! See the big shapes?' : 'Back to detail.');
-};
-
-// ---------- answer key ----------
-function computeAnswer() {
-  var data = rctx.getImageData(0, 0, SIZE, SIZE).data;
-  var n = SIZE * SIZE;
-  var grays = new Float32Array(n);
-  for (var i = 0; i < n; i++) {
-    grays[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
-  }
-  var sorted = Float32Array.from(grays).sort();
-  var t1 = sorted[Math.floor(n * 0.25)];
-  var t2 = sorted[Math.floor(n * 0.50)];
-  var t3 = sorted[Math.floor(n * 0.75)];
-  answerLevels = new Uint8Array(n);
-  for (var j = 0; j < n; j++) {
-    var g = grays[j];
-    answerLevels[j] = g < t1 ? 0 : g < t2 ? 1 : g < t3 ? 2 : 3;
-  }
-}
-
-// ---------- hint ----------
-document.getElementById('hint').onclick = function () {
-  if (!answerLevels) return;
-  hintOn = !hintOn;
-  if (!hintOn) { actx.clearRect(0, 0, SIZE, SIZE); document.getElementById('answerRow').style.display = 'none'; return; }
-  var img = actx.createImageData(SIZE, SIZE);
-  for (var y = 0; y < SIZE; y++) {
-    for (var x = 0; x < SIZE; x++) {
-      var i = y * SIZE + x;
-      var edge = (x < SIZE - 1 && answerLevels[i] !== answerLevels[i + 1]) ||
-                 (y < SIZE - 1 && answerLevels[i] !== answerLevels[i + SIZE]);
-      var o = i * 4;
-      var c = edge ? 40 : 255;
-      img.data[o] = c; img.data[o + 1] = c; img.data[o + 2] = c; img.data[o + 3] = 255;
-    }
-  }
-  actx.putImageData(img, 0, 0);
-  document.getElementById('answerRow').style.display = 'flex';
-  fctx.clearRect(0, 0, SIZE, SIZE);
-  document.getElementById('feedback').style.display = 'none';
-  mascot('💡', 'Just the edges. You got this!');
-};
-
-// ---------- check + per-tone feedback ----------
-function check() {
-  if (!answerLevels) {
-    document.getElementById('result').textContent = 'Load a reference first.';
-    return;
-  }
-  hintOn = false;
-  var n = answerLevels.length;
-  var aImg = actx.createImageData(SIZE, SIZE);
-  for (var i = 0; i < n; i++) {
-    var v = TONES[answerLevels[i]];
-    aImg.data[i * 4] = v; aImg.data[i * 4 + 1] = v; aImg.data[i * 4 + 2] = v; aImg.data[i * 4 + 3] = 255;
-  }
-  actx.putImageData(aImg, 0, 0);
-
-  var mine = dctx.getImageData(0, 0, SIZE, SIZE).data;
-  var dImg = fctx.createImageData(SIZE, SIZE);
-  var exact = 0, close = 0;
-  var want = [0, 0, 0, 0], got = [0, 0, 0, 0], right = [0, 0, 0, 0];
-  var confusion = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
-
-  for (var p = 0; p < n; p++) {
-    var g = mine[p * 4];
-    var best = 0, bd = 999;
-    for (var k = 0; k < 4; k++) {
-      var dd = Math.abs(g - TONES[k]);
-      if (dd < bd) { bd = dd; best = k; }
-    }
-    var ans = answerLevels[p];
-    want[ans]++; got[best]++; confusion[ans][best]++;
-    var off = Math.abs(best - ans);
-    var c;
-    if (off === 0) { exact++; right[ans]++; c = [60, 220, 130]; }
-    else if (off === 1) { close++; c = [255, 215, 70]; }
-    else { c = [255, 80, 120]; }
-    dImg.data[p * 4] = c[0]; dImg.data[p * 4 + 1] = c[1]; dImg.data[p * 4 + 2] = c[2]; dImg.data[p * 4 + 3] = 255;
-  }
-  fctx.putImageData(dImg, 0, 0);
-
-  var exactPct = Math.round(exact / n * 100);
-  document.getElementById('result').textContent =
-    'Exact match: ' + exactPct + '%. Within one tone: ' + Math.round((exact + close) / n * 100) + '%.';
-  document.getElementById('answerRow').style.display = 'flex';
-
-  if (exactPct >= 75) mascot('🤩', 'Amazing eye! Wow!');
-  else if (exactPct >= 50) mascot('😊', 'Nice work, getting there!');
-  else mascot('💪', 'Good try. Check the tips below!');
-
-  var html = '<tr><th>Tone</th><th>You used</th><th>Needed</th><th>Accuracy</th></tr>';
-  for (var t = 0; t < 4; t++) {
-    var acc = want[t] ? Math.round(right[t] / want[t] * 100) : 0;
-    html += '<tr><td><span class="sw" style="background:rgb(' + TONES[t] + ',' + TONES[t] + ',' + TONES[t] + ')"></span> ' + NAMES[t] + '</td>' +
-            '<td>' + Math.round(got[t] / n * 100) + '%</td>' +
-            '<td>' + Math.round(want[t] / n * 100) + '%</td>' +
-            '<td>' + acc + '%</td></tr>';
-  }
-  document.getElementById('fbTable').innerHTML = html;
-
-  var tips = [];
-  for (var t2 = 0; t2 < 4; t2++) {
-    var usedPct = got[t2] / n * 100, needPct = want[t2] / n * 100;
-    if (usedPct - needPct > 8) tips.push('You used too much of your ' + NAMES[t2].toLowerCase() + ' tone (' + Math.round(usedPct) + '% vs about ' + Math.round(needPct) + '% needed). Look for areas you can push toward a neighbouring tone.');
-    else if (needPct - usedPct > 8) tips.push('You used too little of your ' + NAMES[t2].toLowerCase() + ' tone (' + Math.round(usedPct) + '% vs about ' + Math.round(needPct) + '% needed). There are more areas of it in the photo than you noticed.');
-  }
-  var worst = 0, wa = 0, wu = 0;
-  for (var a = 0; a < 4; a++) for (var u = 0; u < 4; u++) {
-    if (a !== u && confusion[a][u] > worst) { worst = confusion[a][u]; wa = a; wu = u; }
-  }
-  if (worst / n > 0.04) {
-    tips.push('Your biggest mix-up: areas that should be ' + NAMES[wa].toLowerCase() + ' got painted ' + NAMES[wu].toLowerCase() + ' (' + Math.round(worst / n * 100) + '% of the image).');
-  }
-  var heavier = 0;
-  for (var a2 = 0; a2 < 4; a2++) for (var u2 = 0; u2 < 4; u2++) {
-    if (u2 > a2) heavier += confusion[a2][u2]; else if (u2 < a2) heavier -= confusion[a2][u2];
-  }
-  if (heavier / n > 0.06) tips.push('Overall you painted lighter than the photo. Try pushing your shadows darker.');
-  else if (heavier / n < -0.06) tips.push('Overall you painted darker than the photo. Try letting more of it stay light.');
-  if (!tips.length) tips.push('Really well balanced. Nice eye!');
-  var th = '';
-  for (var q = 0; q < tips.length; q++) th += '<div class="tip">' + tips[q] + '</div>';
-  document.getElementById('tips').innerHTML = th;
-  document.getElementById('feedback').style.display = 'block';
-}
-document.getElementById('check').onclick = function () { check(); };
-
-// ---------- timer ----------
-function showTime() {
-  var m = Math.floor(secondsLeft / 60), s = secondsLeft % 60;
-  var el = document.getElementById('timer');
-  el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
-  if (secondsLeft <= 30) el.classList.add('low'); else el.classList.remove('low');
-}
-document.getElementById('timerBtn').onclick = function () {
-  if (timerId) {
-    clearInterval(timerId); timerId = null;
-    secondsLeft = 300; showTime();
-    this.textContent = '5 min timer';
-    return;
-  }
-  secondsLeft = 300; showTime();
-  this.textContent = 'Stop timer';
-  mascot('⏰', 'Five minutes. Go go go!');
-  timerId = setInterval(function () {
-    secondsLeft--;
-    showTime();
-    if (secondsLeft <= 0) {
-      clearInterval(timerId); timerId = null;
-      document.getElementById('timerBtn').textContent = '5 min timer';
-      secondsLeft = 300;
-      check();
-      document.getElementById('result').textContent = 'Time is up! ' + document.getElementById('result').textContent;
-    }
-  }, 1000);
-};
-
-// ---------- dreamy music (generated live) ----------
-var audioCtx = null, master = null, musicOn = false, musicTimer = null, chordIndex = 0;
-var statusEl = document.getElementById('audioStatus');
-var CHORDS = [
-  [261.63, 329.63, 392.00, 493.88],
-  [220.00, 261.63, 329.63, 392.00],
-  [174.61, 220.00, 261.63, 329.63],
-  [196.00, 246.94, 293.66, 349.23]
-];
-function playChord() {
-  var now = audioCtx.currentTime;
-  var chord = CHORDS[chordIndex % CHORDS.length];
-  chordIndex++;
-  chord.forEach(function (freq, idx) {
-    var osc = audioCtx.createOscillator();
-    var g = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.22, now + 1.5 + idx * 0.15);
-    g.gain.linearRampToValueAtTime(0.0001, now + 6.5);
-    osc.connect(g); g.connect(master);
-    osc.start(now);
-    osc.stop(now + 7);
-  });
-  var tw = audioCtx.createOscillator();
-  var tg = audioCtx.createGain();
-  tw.type = 'triangle';
-  tw.frequency.value = chord[(chordIndex * 3) % 4] * 2;
-  tg.gain.setValueAtTime(0.0001, now + 3);
-  tg.gain.linearRampToValueAtTime(0.1, now + 3.2);
-  tg.gain.linearRampToValueAtTime(0.0001, now + 5);
-  tw.connect(tg); tg.connect(master);
-  tw.start(now + 3); tw.stop(now + 5.2);
-}
-// iPad trick: play a silent HTML audio clip on tap so the Web Audio is allowed through
-function unlockIOSAudio() {
-  try {
-    var a = document.createElement('audio');
-    a.setAttribute('playsinline', '');
-    a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
-    var pr = a.play();
-    if (pr && pr.catch) pr.catch(function () {});
-  } catch (e) {}
-}
-document.getElementById('musicBtn').onclick = function () {
-  var btn = this;
-  if (!musicOn) {
-    try {
-      unlockIOSAudio();
-      if (!audioCtx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) { statusEl.textContent = 'This browser has no audio support.'; return; }
-        audioCtx = new AC();
-        master = audioCtx.createGain();
-        master.gain.value = document.getElementById('vol').value / 100;
-        master.connect(audioCtx.destination);
-      }
-      audioCtx.resume().then(function () {
-        statusEl.textContent = 'Audio: ' + audioCtx.state + '. If silent, check volume and the mute switch.';
-      });
-      // an instant tiny beep proves the sound path works
-      var o = audioCtx.createOscillator();
-      var og = audioCtx.createGain();
-      og.gain.value = 0.15;
-      o.frequency.value = 660;
-      o.connect(og); og.connect(master);
-      o.start(); o.stop(audioCtx.currentTime + 0.25);
-      playChord();
-      musicTimer = setInterval(playChord, 5000);
-      musicOn = true;
-      btn.textContent = 'Music: on';
-    } catch (err) {
-      statusEl.textContent = 'Audio error: ' + err.message;
-    }
-  } else {
-    clearInterval(musicTimer);
-    musicOn = false;
-    btn.textContent = 'Music: off';
-    statusEl.textContent = '';
-  }
-};
-document.getElementById('vol').oninput = function () {
-  if (master) master.gain.value = this.value / 100;
-};
-
-showTime();
-resetCanvas();
-newRandom();
-</script>
-</body>
-</html>
+<p><br>&lt;!DOCTYPE html&gt;<br>&lt;html lang="en"&gt;<br>&lt;head&gt;<br>&lt;meta charset="UTF-8"&gt;<br>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;<br>&lt;meta name="theme-color" content="#eee9dc"&gt;<br>&lt;title&gt;Value Lab — Artist's Sketchbook&lt;/title&gt;</p>
+<p>&lt;style&gt;<br>@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Kalam:wght@400;700&amp;display=swap');</p>
+<p>:root {<br>&nbsp; --paper:#eee9dc;<br>&nbsp; --paper2:#e4dece;<br>&nbsp; --ink:#30342f;<br>&nbsp; --muted:#77786e;<br>&nbsp; --sage:#82917a;<br>&nbsp; --sage-light:#c6cdbb;<br>&nbsp; --rust:#bd7058;<br>&nbsp; --ochre:#c49b55;<br>&nbsp; --blue:#8099a4;<br>&nbsp; --line:#d3cbbb;<br>&nbsp; --white:#f8f5ec;<br>}</p>
+<p>* {box-sizing:border-box}</p>
+<p>body {<br>&nbsp; margin:0;<br>&nbsp; color:var(--ink);<br>&nbsp; background:<br>&nbsp; &nbsp; radial-gradient(circle at 10% 15%,#d8d4c5 0 1px,transparent 2px),<br>&nbsp; &nbsp; radial-gradient(circle at 85% 75%,#d8d4c5 0 1px,transparent 2px),<br>&nbsp; &nbsp; var(--paper);<br>&nbsp; background-size:19px 19px,27px 27px,auto;<br>&nbsp; font-family:'DM Sans',sans-serif;<br>&nbsp; min-height:100vh;<br>&nbsp; overflow-x:hidden;<br>}</p>
+<p>body:before {<br>&nbsp; content:"";<br>&nbsp; position:fixed;<br>&nbsp; inset:0;<br>&nbsp; pointer-events:none;<br>&nbsp; opacity:.17;<br>&nbsp; z-index:10;<br>&nbsp; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");<br>}</p>
+<p>button {font:inherit;cursor:pointer}</p>
+<p>.page {<br>&nbsp; max-width:1200px;<br>&nbsp; margin:auto;<br>&nbsp; padding:26px 24px 50px;<br>&nbsp; position:relative;<br>}</p>
+<p>header {<br>&nbsp; display:flex;<br>&nbsp; justify-content:space-between;<br>&nbsp; align-items:flex-start;<br>&nbsp; gap:20px;<br>&nbsp; border-bottom:2px solid var(--ink);<br>&nbsp; padding-bottom:18px;<br>&nbsp; margin-bottom:24px;<br>}</p>
+<p>.eyebrow {<br>&nbsp; font-family:'DM Mono',monospace;<br>&nbsp; text-transform:uppercase;<br>&nbsp; letter-spacing:2px;<br>&nbsp; font-size:10px;<br>&nbsp; color:var(--rust);<br>&nbsp; margin-bottom:8px;<br>}</p>
+<p>h1 {<br>&nbsp; font-size:clamp(32px,6vw,54px);<br>&nbsp; line-height:.95;<br>&nbsp; letter-spacing:-3px;<br>&nbsp; margin:0;<br>&nbsp; font-weight:800;<br>}</p>
+<p>h1 span {color:var(--sage)}</p>
+<p>.subtitle {<br>&nbsp; font-family:'Kalam',cursive;<br>&nbsp; color:var(--muted);<br>&nbsp; font-size:16px;<br>&nbsp; margin-top:9px;<br>}</p>
+<p>.header-right {<br>&nbsp; text-align:right;<br>&nbsp; font-family:'DM Mono',monospace;<br>&nbsp; font-size:10px;<br>&nbsp; color:var(--muted);<br>&nbsp; line-height:1.8;<br>}</p>
+<p>.stamp {<br>&nbsp; display:inline-block;<br>&nbsp; border:1px solid var(--rust);<br>&nbsp; color:var(--rust);<br>&nbsp; padding:5px 9px;<br>&nbsp; transform:rotate(3deg);<br>&nbsp; margin-bottom:7px;<br>&nbsp; font-size:10px;<br>}</p>
+<p>.section-heading {<br>&nbsp; display:flex;<br>&nbsp; justify-content:space-between;<br>&nbsp; align-items:center;<br>&nbsp; margin:25px 0 12px;<br>&nbsp; gap:10px;<br>}</p>
+<p>.section-heading h2 {<br>&nbsp; font-size:15px;<br>&nbsp; text-transform:uppercase;<br>&nbsp; letter-spacing:1.5px;<br>&nbsp; margin:0;<br>}</p>
+<p>.section-heading small {<br>&nbsp; color:var(--muted);<br>&nbsp; font-family:'DM Mono',monospace;<br>&nbsp; font-size:10px;<br>}</p>
+<p>.panel {<br>&nbsp; background:rgba(248,245,236,.76);<br>&nbsp; border:1px solid var(--line);<br>&nbsp; border-radius:5px;<br>&nbsp; padding:14px;<br>&nbsp; box-shadow:3px 4px 0 rgba(75,70,55,.07);<br>&nbsp; position:relative;<br>}</p>
+<p>.panel-title {<br>&nbsp; font-family:'DM Mono',monospace;<br>&nbsp; font-size:10px;<br>&nbsp; letter-spacing:1px;<br>&nbsp; text-transform:uppercase;<br>&nbsp; color:var(--muted);<br>&nbsp; margin-bottom:10px;<br>}</p>
+<p>.reference-layout,.drawing-layout {<br>&nbsp; display:grid;<br>&nbsp; grid-template-columns:1fr 1fr;<br>&nbsp; gap:15px;<br>}</p>
+<p>.image-frame {<br>&nbsp; width:100%;<br>&nbsp; aspect-ratio:4/3;<br>&nbsp; background:#d9d3c4;<br>&nbsp; overflow:hidden;<br>&nbsp; border:1px solid var(--line);<br>&nbsp; position:relative;<br>}</p>
+<p>.image-frame img {<br>&nbsp; width:100%;<br>&nbsp; height:100%;<br>&nbsp; object-fit:cover;<br>&nbsp; display:block;<br>&nbsp; filter:grayscale(1);<br>}</p>
+<p>#referenceCanvas {<br>&nbsp; width:100%;<br>&nbsp; height:100%;<br>&nbsp; display:block;<br>&nbsp; object-fit:fill;<br>}</p>
+<p>.canvas-wrap {<br>&nbsp; position:relative;<br>&nbsp; width:100%;<br>&nbsp; aspect-ratio:4/3;<br>&nbsp; background:#e1dccf;<br>&nbsp; border:1px solid var(--line);<br>&nbsp; overflow:hidden;<br>&nbsp; touch-action:none;<br>}</p>
+<p>#drawCanvas {<br>&nbsp; display:block;<br>&nbsp; width:100%;<br>&nbsp; height:100%;<br>&nbsp; touch-action:none;<br>&nbsp; cursor:crosshair;<br>}</p>
+<p>.canvas-note {<br>&nbsp; position:absolute;<br>&nbsp; bottom:8px;<br>&nbsp; left:10px;<br>&nbsp; font-family:'DM Mono',monospace;<br>&nbsp; font-size:9px;<br>&nbsp; color:#777;<br>&nbsp; pointer-events:none;<br>&nbsp; background:rgba(248,245,236,.8);<br>&nbsp; padding:3px 5px;<br>}</p>
+<p>.controls {<br>&nbsp; display:flex;<br>&nbsp; flex-wrap:wrap;<br>&nbsp; align-items:center;<br>&nbsp; gap:8px;<br>&nbsp; margin-top:12px;<br>}</p>
+<p>.btn {<br>&nbsp; border:1px solid var(--ink);<br>&nbsp; background:transparent;<br>&nbsp; color:var(--ink);<br>&nbsp; padding:9px 13px;<br>&nbsp; font-size:11px;<br>&nbsp; font-weight:700;<br>&nbsp; transition:.15s;<br>}</p>
+<p>.btn:hover,.btn.active {<br>&nbsp; background:var(--ink);<br>&nbsp; color:var(--white);<br>}</p>
+<p>.btn.primary {<br>&nbsp; background:var(--sage);<br>&nbsp; border-color:var(--sage);<br>&nbsp; color:white;<br>}</p>
+<p>.btn.primary:hover {background:#697a62}</p>
+<p>.btn.rust {<br>&nbsp; background:var(--rust);<br>&nbsp; border-color:var(--rust);<br>&nbsp; color:white;<br>}</p>
+<p>.tool-btn {<br>&nbsp; width:37px;<br>&nbsp; height:37px;<br>&nbsp; display:grid;<br>&nbsp; place-items:center;<br>&nbsp; border:1px solid var(--line);<br>&nbsp; background:var(--white);<br>&nbsp; font-size:17px;<br>}</p>
+<p>.tool-btn.active {<br>&nbsp; background:var(--sage);<br>&nbsp; border-color:var(--sage);<br>&nbsp; color:white;<br>}</p>
+<p>.control-label {<br>&nbsp; font-family:'DM Mono',monospace;<br>&nbsp; font-size:10px;<br>&nbsp; color:var(--muted);<br>}</p>
+<p>input[type=range] {<br>&nbsp; accent-color:var(--sage);<br>&nbsp; width:90px;<br>}</p>
+<p>.value-palette {<br>&nbsp; display:flex;<br>&nbsp; gap:8px;<br>&nbsp; flex-wrap:wrap;<br>&nbsp; margin-top:13px;<br>}</p>
+<p>.swatch {<br>&nbsp; width:43px;<br>&nbsp; height:43px;<br>&nbsp; border:2px solid rgba(48,52,47,.12);<br>&nbsp; position:relative;<br>&nbsp; cursor:pointer;<br>}</p>
+<p>.swatch.active {<br>&nbsp; outline:2px solid var(--rust);<br>&nbsp; outline-offset:3px;<br>}</p>
+<p>.swatch small {<br>&nbsp; position:absolute;<br>&nbsp; top:47px;<br>&nbsp; left:50%;<br>&nbsp; transform:translateX(-50%);<br>&nbsp; font-family:'DM Mono',monospace;<br>&nbsp; font-size:9px;<br>&nbsp; color:var(--muted);<br>}</p>
+<p>.swatch-wrap {padding-bottom:17px}</p>
+<p>.results {<br>&nbsp; display:none;<br>&nbsp; margin-top:30px;<br>&nbsp; border-top:2px solid var(--ink);<br>&nbsp; padding-top:5px;<br>}</p>
+<p>.results.show {display:block}</p>
+<p>.result-grid {<br>&nbsp; display:grid;<br>&nbsp; grid-template-columns:repeat(3,1fr);<br>&nbsp; gap:13px;<br>}</p>
+<p>.result-card {<br>&nbsp; background:var(--white);<br>&nbsp; border:1px solid var(--line);<br>&nbsp; padding:12px;<br>}</p>
+<p>.result-card h3 {<br>&nbsp; font-size:11px;<br>&nbsp; text-transform:uppercase;<br>&nbsp; letter-spacing:1px;<br>&nbsp; margin:0 0 9px;<br>}</p>
+<p>.result-card canvas {<br>&nbsp; width:100%;<br>&nbsp; aspect-ratio:4/3;<br>&nbsp; display:block;<br>&nbsp; image-rendering:pixelated;<br>&nbsp; border:1px solid var(--line);<br>}</p>
+<p>.legend {<br>&nbsp; display:flex;<br>&nbsp; flex-wrap:wrap;<br>&nbsp; gap:9px;<br>&nbsp; margin-top:10px;<br>&nbsp; font-family:'DM Mono',monospace;<br>&nbsp; font-size:9px;<br>&nbsp; color:var(--muted);<br>}</p>
+<p>.dot {<br>&nbsp; display:inline-block;<br>&nbsp; width:9px;<br>&nbsp; height:9px;<br>&nbsp; margin-right:4px;<br>&nbsp; vertical-align:middle;<br>}</p>
+<p>.critique {<br>&nbsp; margin-top:18px;<br>&nbsp; padding:18px;<br>&nbsp; background:#e4e5d8;<br>&nbsp; border-left:4px solid var(--sage);<br>}</p>
+<p>.critique h3 {<br>&nbsp; font-family:'Kalam',cursive;<br>&nbsp; font-size:22px;<br>&nbsp; margin:0 0 8px;<br>}</p>
+<p>.critique p {<br>&nbsp; font-size:13px;<br>&nbsp; line-height:1.65;<br>&nbsp; margin:8px 0;<br>}</p>
+<p>.metric-grid {<br>&nbsp; display:grid;<br>&nbsp; grid-template-columns:repeat(3,1fr);<br>&nbsp; gap:10px;<br>&nbsp; margin-top:14px;<br>}</p>
+<p>.metric {<br>&nbsp; background:rgba(255,255,255,.5);<br>&nbsp; padding:11px;<br>}</p>
+<p>.metric strong {<br>&nbsp; display:block;<br>&nbsp; font-family:'DM Mono',monospace;<br>&nbsp; font-size:23px;<br>&nbsp; margin-bottom:3px;<br>}</p>
+<p>.metric span {<br>&nbsp; color:var(--muted);<br>&nbsp; font-size:10px;<br>}</p>
+<p>.bar-row {<br>&nbsp; display:grid;<br>&nbsp; grid-template-columns:65px 1fr 35px;<br>&nbsp; gap:8px;<br>&nbsp; align-items:center;<br>&nbsp; font-size:10px;<br>&nbsp; margin:9px 0;<br>}</p>
+<p>.bar {<br>&nbsp; height:9px;<br>&nbsp; background:#d8d4c7;<br>}</p>
+<p>.bar-fill {<br>&nbsp; height:100%;<br>&nbsp; background:var(--sage);<br>}</p>
+<p>.audio-control {<br>&nbsp; display:flex;<br>&nbsp; align-items:center;<br>&nbsp; gap:8px;<br>}</p>
+<p>footer {<br>&nbsp; text-align:center;<br>&nbsp; margin-top:35px;<br>&nbsp; font-family:'Kalam',cursive;<br>&nbsp; color:var(--muted);<br>&nbsp; font-size:14px;<br>}</p>
+<p>@media(max-width:650px) {<br>&nbsp; .page {padding:18px 12px 35px}<br>&nbsp; header {margin-bottom:16px}<br>&nbsp; .header-right {font-size:8px}<br>&nbsp; .reference-layout,.drawing-layout {gap:8px}<br>&nbsp; .panel {padding:8px}<br>&nbsp; .panel-title {font-size:9px}<br>&nbsp; .controls {gap:5px}<br>&nbsp; .btn {padding:8px 9px;font-size:10px}<br>&nbsp; .result-grid {grid-template-columns:1fr}<br>&nbsp; .metric-grid {grid-template-columns:repeat(3,1fr)}<br>&nbsp; .metric strong {font-size:18px}<br>&nbsp; .section-heading {margin-top:20px}<br>&nbsp; .swatch {width:34px;height:34px}<br>&nbsp; .swatch small {top:38px}<br>}<br>&lt;/style&gt;<br>&lt;/head&gt;</p>
+<p>&lt;body&gt;<br>&lt;div class="page"&gt;</p>
+<p>&lt;header&gt;<br>&nbsp; &lt;div&gt;<br>&nbsp; &nbsp; &lt;div class="eyebrow"&gt;A little practice goes a long way · No. 003&lt;/div&gt;<br>&nbsp; &nbsp; &lt;h1&gt;VALUE &lt;span&gt;LAB.&lt;/span&gt;&lt;/h1&gt;<br>&nbsp; &nbsp; &lt;div class="subtitle"&gt;A sketchbook for learning to really see.&lt;/div&gt;<br>&nbsp; &lt;/div&gt;<br>&nbsp; &lt;div class="header-right"&gt;<br>&nbsp; &nbsp; &lt;div class="stamp"&gt;ARTIST'S SKETCHBOOK&lt;/div&gt;&lt;br&gt;<br>&nbsp; &nbsp; FOUR VALUES&lt;br&gt;<br>&nbsp; &nbsp; ONE LIGHT SOURCE&lt;br&gt;<br>&nbsp; &nbsp; ENDLESS POSSIBILITIES<br>&nbsp; &lt;/div&gt;<br>&lt;/header&gt;</p>
+<p>&lt;div class="section-heading"&gt;<br>&nbsp; &lt;h2&gt;01 / Today's reference&lt;/h2&gt;<br>&nbsp; &lt;small&gt;Observe before you paint.&lt;/small&gt;<br>&lt;/div&gt;</p>
+<p>&lt;div class="panel"&gt;<br>&nbsp; &lt;div class="reference-layout"&gt;<br>&nbsp; &nbsp; &lt;div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="panel-title"&gt;Original photograph&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="image-frame"&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;img id="referenceImage" crossorigin="anonymous" alt="Grayscale reference"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="panel-title"&gt;Four-value breakdown&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="image-frame"&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;canvas id="referenceCanvas" width="800" height="600"&gt;&lt;/canvas&gt;<br>&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &lt;/div&gt;<br>&nbsp; &lt;div class="controls"&gt;<br>&nbsp; &nbsp; &lt;button class="btn primary" id="newReference"&gt;↻ New reference&lt;/button&gt;<br>&nbsp; &nbsp; &lt;span class="control-label"&gt;Look for the big shapes. Ignore the details.&lt;/span&gt;<br>&nbsp; &lt;/div&gt;<br>&lt;/div&gt;</p>
+<p>&lt;div class="section-heading"&gt;<br>&nbsp; &lt;h2&gt;02 / Your study&lt;/h2&gt;<br>&nbsp; &lt;small&gt;Block in the values. Don't render.&lt;/small&gt;<br>&lt;/div&gt;</p>
+<p>&lt;div class="panel"&gt;<br>&nbsp; &lt;div class="drawing-layout"&gt;<br>&nbsp; &nbsp; &lt;div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="panel-title"&gt;Reference&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="image-frame"&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;canvas id="referenceCanvas2" width="800" height="600"&gt;&lt;/canvas&gt;<br>&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="panel-title"&gt;Your canvas&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="canvas-wrap"&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;canvas id="drawCanvas" width="800" height="600"&gt;&lt;/canvas&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class="canvas-note"&gt;SQUARE BRUSH · 4 VALUES&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &lt;/div&gt;</p>
+<p>&nbsp; &lt;div class="value-palette"&gt;<br>&nbsp; &nbsp; &lt;div class="swatch-wrap"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="swatch active" data-value="0" style="background:#eee9dc"&gt;&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;small&gt;01 · LIGHT&lt;/small&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;div class="swatch-wrap"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="swatch" data-value="1" style="background:#bdb8a9"&gt;&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;small&gt;02 · MID-LIGHT&lt;/small&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;div class="swatch-wrap"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="swatch" data-value="2" style="background:#77786e"&gt;&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;small&gt;03 · MID-DARK&lt;/small&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;div class="swatch-wrap"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="swatch" data-value="3" style="background:#30342f"&gt;&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;small&gt;04 · DARK&lt;/small&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &lt;/div&gt;</p>
+<p>&nbsp; &lt;div class="controls"&gt;<br>&nbsp; &nbsp; &lt;button class="tool-btn active" id="brushBtn" title="Brush"&gt;▦&lt;/button&gt;<br>&nbsp; &nbsp; &lt;button class="tool-btn" id="eraserBtn" title="Eraser"&gt;⌫&lt;/button&gt;<br>&nbsp; &nbsp; &lt;span class="control-label"&gt;Brush size&lt;/span&gt;<br>&nbsp; &nbsp; &lt;input type="range" id="brushSize" min="8" max="100" value="35"&gt;<br>&nbsp; &nbsp; &lt;span class="control-label" id="sizeLabel"&gt;35 px&lt;/span&gt;<br>&nbsp; &nbsp; &lt;button class="btn" id="undoBtn"&gt;↶ Undo&lt;/button&gt;<br>&nbsp; &nbsp; &lt;button class="btn" id="clearBtn"&gt;Clear&lt;/button&gt;<br>&nbsp; &nbsp; &lt;button class="btn rust" id="checkBtn"&gt;Check my values →&lt;/button&gt;<br>&nbsp; &lt;/div&gt;<br>&lt;/div&gt;</p>
+<p>&lt;div class="results" id="results"&gt;<br>&nbsp; &lt;div class="section-heading"&gt;<br>&nbsp; &nbsp; &lt;h2&gt;03 / The comparison&lt;/h2&gt;<br>&nbsp; &nbsp; &lt;small&gt;Let's see what happened.&lt;/small&gt;<br>&nbsp; &lt;/div&gt;</p>
+<p>&nbsp; &lt;div class="result-grid"&gt;<br>&nbsp; &nbsp; &lt;div class="result-card"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;h3&gt;Reference values&lt;/h3&gt;<br>&nbsp; &nbsp; &nbsp; &lt;canvas id="refMap" width="400" height="300"&gt;&lt;/canvas&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="legend"&gt;The target distribution&lt;/div&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;div class="result-card"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;h3&gt;Your study values&lt;/h3&gt;<br>&nbsp; &nbsp; &nbsp; &lt;canvas id="studyMap" width="400" height="300"&gt;&lt;/canvas&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="legend"&gt;What you actually painted&lt;/div&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;div class="result-card"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;h3&gt;Mismatch map&lt;/h3&gt;<br>&nbsp; &nbsp; &nbsp; &lt;canvas id="mismatchMap" width="400" height="300"&gt;&lt;/canvas&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="legend"&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;span&gt;&lt;i class="dot" style="background:#82917a"&gt;&lt;/i&gt;Correct&lt;/span&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;span&gt;&lt;i class="dot" style="background:#bd7058"&gt;&lt;/i&gt;Too light&lt;/span&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;span&gt;&lt;i class="dot" style="background:#8099a4"&gt;&lt;/i&gt;Too dark&lt;/span&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;span&gt;&lt;i class="dot" style="background:#eee9dc"&gt;&lt;/i&gt;Unpainted&lt;/span&gt;<br>&nbsp; &nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &lt;/div&gt;</p>
+<p>&nbsp; &lt;div class="critique" id="critique"&gt;<br>&nbsp; &nbsp; &lt;h3&gt;Your value report ✳&lt;/h3&gt;<br>&nbsp; &nbsp; &lt;div id="critiqueText"&gt;&lt;/div&gt;<br>&nbsp; &lt;/div&gt;</p>
+<p>&nbsp; &lt;div class="controls"&gt;<br>&nbsp; &nbsp; &lt;button class="btn primary" id="tryAgain"&gt;Back to my study&lt;/button&gt;<br>&nbsp; &nbsp; &lt;button class="btn" id="newAfterCheck"&gt;New reference ↻&lt;/button&gt;<br>&nbsp; &lt;/div&gt;<br>&lt;/div&gt;</p>
+<p>&lt;div class="section-heading"&gt;<br>&nbsp; &lt;h2&gt;04 / Studio atmosphere&lt;/h2&gt;<br>&nbsp; &lt;small&gt;A little background noise.&lt;/small&gt;<br>&lt;/div&gt;</p>
+<p>&lt;div class="panel"&gt;<br>&nbsp; &lt;div class="controls"&gt;<br>&nbsp; &nbsp; &lt;button class="btn" id="audioBtn"&gt;♫ Start ambient sound&lt;/button&gt;<br>&nbsp; &nbsp; &lt;div class="audio-control"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;span class="control-label"&gt;VOLUME&lt;/span&gt;<br>&nbsp; &nbsp; &nbsp; &lt;input type="range" id="volume" min="0" max="100" value="45"&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;span class="control-label" id="audioStatus"&gt;Sound off&lt;/span&gt;<br>&nbsp; &lt;/div&gt;<br>&lt;/div&gt;</p>
+<p>&lt;footer&gt;<br>&nbsp; "Learn to see the big shapes before you fall in love with the details."<br>&lt;/footer&gt;<br>&lt;/div&gt;</p>
+<p>&lt;script&gt;<br>const COLORS = ['#eee9dc','#bdb8a9','#77786e','#30342f'];<br>const MISMATCH = {<br>&nbsp; correct:'#82917a',<br>&nbsp; light:'#bd7058',<br>&nbsp; dark:'#8099a4',<br>&nbsp; blank:'#eee9dc'<br>};</p>
+<p>const refImg = document.getElementById('referenceImage');<br>const refCanvas = document.getElementById('referenceCanvas');<br>const refCanvas2 = document.getElementById('referenceCanvas2');<br>const drawCanvas = document.getElementById('drawCanvas');</p>
+<p>const refCtx = refCanvas.getContext('2d',{willReadFrequently:true});<br>const refCtx2 = refCanvas2.getContext('2d');<br>const drawCtx = drawCanvas.getContext('2d',{willReadFrequently:true});</p>
+<p>let currentValue = 0;<br>let tool = 'brush';<br>let brushSize = 35;<br>let drawing = false;<br>let lastPoint = null;<br>let undoStack = [];<br>let referenceReady = false;<br>let audioContext = null;<br>let masterGain = null;<br>let soundOn = false;</p>
+<p>const W = 800, H = 600;<br>const BG = COLORS[0];</p>
+<p>function setCanvasBackground() {<br>&nbsp; drawCtx.fillStyle = BG;<br>&nbsp; drawCtx.fillRect(0,0,W,H);<br>}</p>
+<p>function saveUndo() {<br>&nbsp; if (undoStack.length &gt; 20) undoStack.shift();<br>&nbsp; undoStack.push(drawCtx.getImageData(0,0,W,H));<br>}</p>
+<p>function undo() {<br>&nbsp; if (!undoStack.length) return;<br>&nbsp; drawCtx.putImageData(undoStack.pop(),0,0);<br>}</p>
+<p>function valueIndex(gray) {<br>&nbsp; if (gray &gt;= 200) return 0;<br>&nbsp; if (gray &gt;= 135) return 1;<br>&nbsp; if (gray &gt;= 75) return 2;<br>&nbsp; return 3;<br>}</p>
+<p>function loadReference() {<br>&nbsp; referenceReady = false;<br>&nbsp; document.getElementById('results').classList.remove('show');<br>&nbsp; refImg.src = 'https://picsum.photos/seed/valuelab-' +<br>&nbsp; &nbsp; Math.random().toString(36).slice(2) + '/800/600';<br>}</p>
+<p>refImg.onload = () =&gt; {<br>&nbsp; try {<br>&nbsp; &nbsp; refCtx.drawImage(refImg,0,0,W,H);<br>&nbsp; &nbsp; const img = refCtx.getImageData(0,0,W,H);<br>&nbsp; &nbsp; const d = img.data;</p>
+<p>&nbsp; &nbsp; for (let i=0;i&lt;d.length;i+=4) {<br>&nbsp; &nbsp; &nbsp; const gray = .299*d[i] + .587*d[i+1] + .114*d[i+2];<br>&nbsp; &nbsp; &nbsp; const index = valueIndex(gray);<br>&nbsp; &nbsp; &nbsp; const hex = COLORS[index];<br>&nbsp; &nbsp; &nbsp; const rgb = hexToRgb(hex);<br>&nbsp; &nbsp; &nbsp; d[i]=rgb.r; d[i+1]=rgb.g; d[i+2]=rgb.b;<br>&nbsp; &nbsp; }</p>
+<p>&nbsp; &nbsp; refCtx.putImageData(img,0,0);<br>&nbsp; &nbsp; refCtx2.getContext('2d').drawImage(refCanvas,0,0);<br>&nbsp; &nbsp; referenceReady = true;<br>&nbsp; &nbsp; undoStack = [];<br>&nbsp; &nbsp; setCanvasBackground();<br>&nbsp; } catch(e) {<br>&nbsp; &nbsp; alert('The reference could not be processed. Please try another one or check your internet connection.');<br>&nbsp; }<br>};</p>
+<p>refImg.onerror = () =&gt; {<br>&nbsp; alert('Could not load the reference image. Check your internet connection and try again.');<br>};</p>
+<p>function hexToRgb(hex) {<br>&nbsp; const n = parseInt(hex.slice(1),16);<br>&nbsp; return {r:(n&gt;&gt;16)&amp;255,g:(n&gt;&gt;8)&amp;255,b:n&amp;255};<br>}</p>
+<p>function pointerPosition(e) {<br>&nbsp; const rect = drawCanvas.getBoundingClientRect();<br>&nbsp; return {<br>&nbsp; &nbsp; x:(e.clientX-rect.left)/rect.width*W,<br>&nbsp; &nbsp; y:(e.clientY-rect.top)/rect.height*H<br>&nbsp; };<br>}</p>
+<p>function paintAt(p) {<br>&nbsp; drawCtx.fillStyle = tool === 'eraser' ? BG : COLORS[currentValue];<br>&nbsp; const s = brushSize;<br>&nbsp; drawCtx.fillRect(p.x-s/2,p.y-s/2,s,s);<br>}</p>
+<p>function paintLine(a,b) {<br>&nbsp; const dx=b.x-a.x, dy=b.y-a.y;<br>&nbsp; const distance=Math.sqrt(dx*dx+dy*dy);<br>&nbsp; const steps=Math.max(1,Math.ceil(distance/(brushSize*.25)));<br>&nbsp; for(let i=0;i&lt;=steps;i++) {<br>&nbsp; &nbsp; const t=i/steps;<br>&nbsp; &nbsp; paintAt({x:a.x+dx*t,y:a.y+dy*t});<br>&nbsp; }<br>}</p>
+<p>drawCanvas.addEventListener('pointerdown',e=&gt;{<br>&nbsp; e.preventDefault();<br>&nbsp; if(!referenceReady) return;<br>&nbsp; saveUndo();<br>&nbsp; drawing=true;<br>&nbsp; lastPoint=pointerPosition(e);<br>&nbsp; paintAt(lastPoint);<br>&nbsp; drawCanvas.setPointerCapture(e.pointerId);<br>});</p>
+<p>drawCanvas.addEventListener('pointermove',e=&gt;{<br>&nbsp; if(!drawing) return;<br>&nbsp; e.preventDefault();<br>&nbsp; const p=pointerPosition(e);<br>&nbsp; paintLine(lastPoint,p);<br>&nbsp; lastPoint=p;<br>});</p>
+<p>function stopDrawing() {<br>&nbsp; drawing=false;<br>&nbsp; lastPoint=null;<br>}<br>drawCanvas.addEventListener('pointerup',stopDrawing);<br>drawCanvas.addEventListener('pointercancel',stopDrawing);<br>drawCanvas.addEventListener('lostpointercapture',stopDrawing);</p>
+<p>document.querySelectorAll('.swatch').forEach(el=&gt;{<br>&nbsp; el.addEventListener('click',()=&gt;{<br>&nbsp; &nbsp; currentValue=Number(el.dataset.value);<br>&nbsp; &nbsp; document.querySelectorAll('.swatch').forEach(s=&gt;s.classList.remove('active'));<br>&nbsp; &nbsp; el.classList.add('active');<br>&nbsp; &nbsp; tool='brush';<br>&nbsp; &nbsp; updateTools();<br>&nbsp; });<br>});</p>
+<p>function updateTools() {<br>&nbsp; document.getElementById('brushBtn').classList.toggle('active',tool==='brush');<br>&nbsp; document.getElementById('eraserBtn').classList.toggle('active',tool==='eraser');<br>}</p>
+<p>document.getElementById('brushBtn').onclick=()=&gt;{tool='brush';updateTools()};<br>document.getElementById('eraserBtn').onclick=()=&gt;{tool='eraser';updateTools()};<br>document.getElementById('undoBtn').onclick=undo;</p>
+<p>document.getElementById('clearBtn').onclick=()=&gt;{<br>&nbsp; saveUndo();<br>&nbsp; setCanvasBackground();<br>};</p>
+<p>document.getElementById('brushSize').oninput=e=&gt;{<br>&nbsp; brushSize=Number(e.target.value);<br>&nbsp; document.getElementById('sizeLabel').textContent=brushSize+' px';<br>};</p>
+<p>document.getElementById('newReference').onclick=loadReference;<br>document.getElementById('newAfterCheck').onclick=loadReference;</p>
+<p>document.getElementById('tryAgain').onclick=()=&gt;{<br>&nbsp; document.getElementById('results').classList.remove('show');<br>&nbsp; document.querySelector('.drawing-layout').scrollIntoView({behavior:'smooth'});<br>};</p>
+<p>function drawPosterized(sourceCanvas,targetCanvas) {<br>&nbsp; const source=sourceCanvas.getContext('2d',{willReadFrequently:true});<br>&nbsp; const target=targetCanvas.getContext('2d');<br>&nbsp; const image=source.getImageData(0,0,W,H);<br>&nbsp; const d=image.data;</p>
+<p>&nbsp; for(let i=0;i&lt;d.length;i+=4) {<br>&nbsp; &nbsp; const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];<br>&nbsp; &nbsp; const rgb=hexToRgb(COLORS[valueIndex(gray)]);<br>&nbsp; &nbsp; d[i]=rgb.r;d[i+1]=rgb.g;d[i+2]=rgb.b;d[i+3]=255;<br>&nbsp; }<br>&nbsp; target.putImageData(image,0,0);<br>}</p>
+<p>function makeResultMap(canvas,mode) {<br>&nbsp; const ctx=canvas.getContext('2d');<br>&nbsp; const ref=refCtx.getImageData(0,0,W,H).data;<br>&nbsp; const study=drawCtx.getImageData(0,0,W,H).data;<br>&nbsp; const out=ctx.createImageData(canvas.width,canvas.height);<br>&nbsp; const cols=canvas.width, rows=canvas.height;</p>
+<p>&nbsp; const counts=Array(4).fill(0);<br>&nbsp; const predicted=Array(4).fill(0);<br>&nbsp; const confusion=Array.from({length:4},()=&gt;Array(4).fill(0));<br>&nbsp; let correct=0, painted=0, tooLight=0, tooDark=0;</p>
+<p>&nbsp; for(let y=0;y&lt;rows;y++) {<br>&nbsp; &nbsp; for(let x=0;x&lt;cols;x++) {<br>&nbsp; &nbsp; &nbsp; const sx=Math.floor(x/cols*W);<br>&nbsp; &nbsp; &nbsp; const sy=Math.floor(y/rows*H);<br>&nbsp; &nbsp; &nbsp; const si=(sy*W+sx)*4;<br>&nbsp; &nbsp; &nbsp; const oi=(y*cols+x)*4;</p>
+<p>&nbsp; &nbsp; &nbsp; const refGray=.299*ref[si]+.587*ref[si+1]+.114*ref[si+2];<br>&nbsp; &nbsp; &nbsp; const studyGray=.299*study[si]+.587*study[si+1]+.114*study[si+2];</p>
+<p>&nbsp; &nbsp; &nbsp; const r=valueIndex(refGray);<br>&nbsp; &nbsp; &nbsp; const s=valueIndex(studyGray);<br>&nbsp; &nbsp; &nbsp; counts[r]++;</p>
+<p>&nbsp; &nbsp; &nbsp; const isPainted=studyGray &lt; 235;<br>&nbsp; &nbsp; &nbsp; if(isPainted) {<br>&nbsp; &nbsp; &nbsp; &nbsp; painted++;<br>&nbsp; &nbsp; &nbsp; &nbsp; predicted[s]++;<br>&nbsp; &nbsp; &nbsp; &nbsp; confusion[r][s]++;<br>&nbsp; &nbsp; &nbsp; }</p>
+<p>&nbsp; &nbsp; &nbsp; let color;</p>
+<p>&nbsp; &nbsp; &nbsp; if(mode==='ref') color=COLORS[r];<br>&nbsp; &nbsp; &nbsp; else if(mode==='study') color=COLORS[s];<br>&nbsp; &nbsp; &nbsp; else if(!isPainted) color=MISMATCH.blank;<br>&nbsp; &nbsp; &nbsp; else if(r===s) {color=MISMATCH.correct;correct++}<br>&nbsp; &nbsp; &nbsp; else if(s&lt;r) {color=MISMATCH.light;tooLight++}<br>&nbsp; &nbsp; &nbsp; else {color=MISMATCH.dark;tooDark++}</p>
+<p>&nbsp; &nbsp; &nbsp; const rgb=hexToRgb(color);<br>&nbsp; &nbsp; &nbsp; out.data[oi]=rgb.r;<br>&nbsp; &nbsp; &nbsp; out.data[oi+1]=rgb.g;<br>&nbsp; &nbsp; &nbsp; out.data[oi+2]=rgb.b;<br>&nbsp; &nbsp; &nbsp; out.data[oi+3]=255;<br>&nbsp; &nbsp; }<br>&nbsp; }</p>
+<p>&nbsp; ctx.putImageData(out,0,0);</p>
+<p>&nbsp; return {counts,predicted,confusion,correct,painted,tooLight,tooDark,total:rows*cols};<br>}</p>
+<p>function buildCritique(data) {<br>&nbsp; const {counts,predicted,confusion,correct,painted,tooLight,tooDark,total}=data;<br>&nbsp; const coverage=painted/total*100;<br>&nbsp; const accuracy=painted ? correct/painted*100 : 0;</p>
+<p>&nbsp; const confusionPairs=[];<br>&nbsp; for(let r=0;r&lt;4;r++) {<br>&nbsp; &nbsp; for(let s=0;s&lt;4;s++) {<br>&nbsp; &nbsp; &nbsp; if(r!==s &amp;&amp; confusion[r][s]&gt;0) {<br>&nbsp; &nbsp; &nbsp; &nbsp; confusionPairs.push({r,s,n:confusion[r][s]});<br>&nbsp; &nbsp; &nbsp; }<br>&nbsp; &nbsp; }<br>&nbsp; }<br>&nbsp; confusionPairs.sort((a,b)=&gt;b.n-a.n);</p>
+<p>&nbsp; let confusionText='Your value placement is fairly consistent.';<br>&nbsp; if(confusionPairs.length) {<br>&nbsp; &nbsp; const pair=confusionPairs[0];<br>&nbsp; &nbsp; const names=['light','light-mid','dark-mid','dark'];<br>&nbsp; &nbsp; confusionText=`Your most frequent confusion is &lt;b&gt;${names[pair.r]}&lt;/b&gt; areas being painted as &lt;b&gt;${names[pair.s]}&lt;/b&gt;.`;<br>&nbsp; }</p>
+<p>&nbsp; let biasText='Your light and dark errors are fairly balanced.';<br>&nbsp; if(tooLight&gt;tooDark*1.3 &amp;&amp; tooLight&gt;5) {<br>&nbsp; &nbsp; biasText='You are generally painting too light. Push your dark shapes further down the value scale.';<br>&nbsp; } else if(tooDark&gt;tooLight*1.3 &amp;&amp; tooDark&gt;5) {<br>&nbsp; &nbsp; biasText='You are generally painting too dark. Preserve more of the lighter value groups.';<br>&nbsp; }</p>
+<p>&nbsp; let distribution='';<br>&nbsp; const labels=['Light','Light-mid','Dark-mid','Dark'];<br>&nbsp; const totalRef=counts.reduce((a,b)=&gt;a+b,0);<br>&nbsp; const totalStudy=predicted.reduce((a,b)=&gt;a+b,0);</p>
+<p>&nbsp; for(let i=0;i&lt;4;i++) {<br>&nbsp; &nbsp; const target=counts[i]/totalRef*100;<br>&nbsp; &nbsp; const actual=totalStudy ? predicted[i]/totalStudy*100 : 0;<br>&nbsp; &nbsp; const delta=actual-target;<br>&nbsp; &nbsp; const comment=delta&gt;10?'Overused':delta &lt; -10?'Underused':'Close';<br>&nbsp; &nbsp; distribution+=`<br>&nbsp; &nbsp; &nbsp; &lt;div class="bar-row"&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;span&gt;${labels[i]}&lt;/span&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;div class="bar"&gt;&lt;div class="bar-fill" style="width:${Math.min(100,actual)}%"&gt;&lt;/div&gt;&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &nbsp; &lt;span&gt;${comment}&lt;/span&gt;<br>&nbsp; &nbsp; &nbsp; &lt;/div&gt;`;<br>&nbsp; }</p>
+<p>&nbsp; let nextExercise='For your next attempt, simplify the image into three large masses first. Then add the fourth value only where it makes a meaningful difference.';<br>&nbsp; if(tooLight&gt;tooDark*1.3) {<br>&nbsp; &nbsp; nextExercise='Next exercise: identify the five darkest spots in the reference. Block them in first, and resist lifting them into the middle values.';<br>&nbsp; } else if(tooDark&gt;tooLight*1.3) {<br>&nbsp; &nbsp; nextExercise='Next exercise: deliberately reserve the lightest value for the brightest planes. Avoid filling every empty space with a middle-dark tone.';<br>&nbsp; } else if(coverage&lt;55) {<br>&nbsp; &nbsp; nextExercise='Next exercise: focus on coverage. Fill the major value masses before worrying about small shapes or edges.';<br>&nbsp; } else if(confusionPairs.length) {<br>&nbsp; &nbsp; const pair=confusionPairs[0];<br>&nbsp; &nbsp; nextExercise=`Next exercise: isolate the ${labels[pair.r].toLowerCase()} and ${labels[pair.s].toLowerCase()} groups. Paint them as two separate flat shapes before adding the remaining values.`;<br>&nbsp; }</p>
+<p>&nbsp; document.getElementById('critiqueText').innerHTML=`<br>&nbsp; &nbsp; &lt;div class="metric-grid"&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="metric"&gt;&lt;strong&gt;${Math.round(accuracy)}%&lt;/strong&gt;&lt;span&gt;Value match on painted pixels&lt;/span&gt;&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="metric"&gt;&lt;strong&gt;${Math.round(coverage)}%&lt;/strong&gt;&lt;span&gt;Canvas coverage&lt;/span&gt;&lt;/div&gt;<br>&nbsp; &nbsp; &nbsp; &lt;div class="metric"&gt;&lt;strong&gt;${painted ? Math.round(tooLight/painted*100):0}%&lt;/strong&gt;&lt;span&gt;Too-light errors&lt;/span&gt;&lt;/div&gt;<br>&nbsp; &nbsp; &lt;/div&gt;<br>&nbsp; &nbsp; &lt;p&gt;&lt;b&gt;01 — Value confusion&lt;/b&gt;&lt;br&gt;${confusionText}&lt;/p&gt;<br>&nbsp; &nbsp; &lt;p&gt;&lt;b&gt;02 — Overall value bias&lt;/b&gt;&lt;br&gt;${biasText}&lt;/p&gt;<br>&nbsp; &nbsp; &lt;p&gt;&lt;b&gt;03 — Tone distribution&lt;/b&gt;&lt;br&gt;These bars show how much of each value you used, compared with the reference. The labels indicate where your distribution differs.&lt;/p&gt;<br>&nbsp; &nbsp; ${distribution}<br>&nbsp; &nbsp; &lt;p&gt;&lt;b&gt;04 — Your next exercise&lt;/b&gt;&lt;br&gt;${nextExercise}&lt;/p&gt;<br>&nbsp; &nbsp; &lt;p style="font-size:10px;color:#777"&gt;Note: This is a pixel-based comparison, not an artistic judgement. Different brush edges and shape placement affect the score. Use the maps to identify patterns, not as a grade.&lt;/p&gt;<br>&nbsp; `;<br>}</p>
+<p>document.getElementById('checkBtn').onclick=()=&gt;{<br>&nbsp; if(!referenceReady) {<br>&nbsp; &nbsp; alert('Wait for the reference image to load first.');<br>&nbsp; &nbsp; return;<br>&nbsp; }</p>
+<p>&nbsp; const refMap=document.getElementById('refMap');<br>&nbsp; const studyMap=document.getElementById('studyMap');<br>&nbsp; const mismatchMap=document.getElementById('mismatchMap');</p>
+<p>&nbsp; makeResultMap(refMap,'ref');<br>&nbsp; makeResultMap(studyMap,'study');<br>&nbsp; const data=makeResultMap(mismatchMap,'mismatch');</p>
+<p>&nbsp; buildCritique(data);<br>&nbsp; document.getElementById('results').classList.add('show');<br>&nbsp; document.getElementById('results').scrollIntoView({behavior:'smooth'});<br>};</p>
+<p>document.getElementById('newReference').onclick=loadReference;</p>
+<p>/* AMBIENT AUDIO */</p>
+<p>function startAudio() {<br>&nbsp; const AudioContextClass=window.AudioContext||window.webkitAudioContext;<br>&nbsp; if(!AudioContextClass) {<br>&nbsp; &nbsp; document.getElementById('audioStatus').textContent='Audio unavailable';<br>&nbsp; &nbsp; return;<br>&nbsp; }</p>
+<p>&nbsp; if(!audioContext) {<br>&nbsp; &nbsp; audioContext=new AudioContextClass();<br>&nbsp; &nbsp; masterGain=audioContext.createGain();<br>&nbsp; &nbsp; masterGain.gain.value=0;<br>&nbsp; &nbsp; masterGain.connect(audioContext.destination);</p>
+<p>&nbsp; &nbsp; const frequencies=[110,164.81,220,261.63];<br>&nbsp; &nbsp; frequencies.forEach((freq,i)=&gt;{<br>&nbsp; &nbsp; &nbsp; const osc=audioContext.createOscillator();<br>&nbsp; &nbsp; &nbsp; const gain=audioContext.createGain();<br>&nbsp; &nbsp; &nbsp; const filter=audioContext.createBiquadFilter();</p>
+<p>&nbsp; &nbsp; &nbsp; osc.type='sine';<br>&nbsp; &nbsp; &nbsp; osc.frequency.value=freq;<br>&nbsp; &nbsp; &nbsp; gain.gain.value=[.18,.11,.08,.045][i];<br>&nbsp; &nbsp; &nbsp; filter.type='lowpass';<br>&nbsp; &nbsp; &nbsp; filter.frequency.value=650;</p>
+<p>&nbsp; &nbsp; &nbsp; osc.connect(filter);<br>&nbsp; &nbsp; &nbsp; filter.connect(gain);<br>&nbsp; &nbsp; &nbsp; gain.connect(masterGain);<br>&nbsp; &nbsp; &nbsp; osc.start();<br>&nbsp; &nbsp; });</p>
+<p>&nbsp; &nbsp; const bufferSize=audioContext.sampleRate*2;<br>&nbsp; &nbsp; const buffer=audioContext.createBuffer(1,bufferSize,audioContext.sampleRate);<br>&nbsp; &nbsp; const channel=buffer.getChannelData(0);</p>
+<p>&nbsp; &nbsp; for(let i=0;i&lt;bufferSize;i++) channel[i]=(Math.random()*2-1)*.35;</p>
+<p>&nbsp; &nbsp; const noise=audioContext.createBufferSource();<br>&nbsp; &nbsp; noise.buffer=buffer;<br>&nbsp; &nbsp; noise.loop=true;</p>
+<p>&nbsp; &nbsp; const noiseFilter=audioContext.createBiquadFilter();<br>&nbsp; &nbsp; noiseFilter.type='lowpass';<br>&nbsp; &nbsp; noiseFilter.frequency.value=320;</p>
+<p>&nbsp; &nbsp; const noiseGain=audioContext.createGain();<br>&nbsp; &nbsp; noiseGain.gain.value=.07;</p>
+<p>&nbsp; &nbsp; noise.connect(noiseFilter);<br>&nbsp; &nbsp; noiseFilter.connect(noiseGain);<br>&nbsp; &nbsp; noiseGain.connect(masterGain);<br>&nbsp; &nbsp; noise.start();<br>&nbsp; }</p>
+<p>&nbsp; audioContext.resume();<br>&nbsp; const volume=Number(document.getElementById('volume').value)/100;<br>&nbsp; masterGain.gain.setTargetAtTime(volume*.32,audioContext.currentTime,.2);<br>&nbsp; soundOn=true;<br>&nbsp; document.getElementById('audioBtn').textContent='♫ Stop ambient sound';<br>&nbsp; document.getElementById('audioStatus').textContent='Sound on';<br>}</p>
+<p>function stopAudio() {<br>&nbsp; if(audioContext &amp;&amp; masterGain) {<br>&nbsp; &nbsp; masterGain.gain.setTargetAtTime(0,audioContext.currentTime,.2);<br>&nbsp; }<br>&nbsp; soundOn=false;<br>&nbsp; document.getElementById('audioBtn').textContent='♫ Start ambient sound';<br>&nbsp; document.getElementById('audioStatus').textContent='Sound off';<br>}</p>
+<p>document.getElementById('audioBtn').onclick=()=&gt;{<br>&nbsp; if(soundOn) stopAudio();<br>&nbsp; else startAudio();<br>};</p>
+<p>document.getElementById('volume').oninput=e=&gt;{<br>&nbsp; if(soundOn &amp;&amp; masterGain &amp;&amp; audioContext) {<br>&nbsp; &nbsp; const v=Number(e.target.value)/100;<br>&nbsp; &nbsp; masterGain.gain.setTargetAtTime(v*.32,audioContext.currentTime,.1);<br>&nbsp; }<br>};</p>
+<p>setCanvasBackground();<br>loadReference();<br>&lt;/script&gt;<br>&lt;/body&gt;<br>&lt;/html&gt;</p>
