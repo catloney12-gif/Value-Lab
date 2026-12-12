@@ -4,1068 +4,766 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#eee9dc">
-<title>Value Lab — Artist's Sketchbook</title>
+<meta name="theme-color" content="#17152d">
+<title>Value Lab — Sunshine Arcade</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Kalam:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800;900;1000&display=swap');
 
-:root {
-  --paper:#eee9dc;
-  --paper2:#e4dece;
-  --ink:#30342f;
-  --muted:#77786e;
-  --sage:#82917a;
-  --rust:#bd7058;
-  --ochre:#c49b55;
-  --blue:#8099a4;
-  --line:#d3cbbb;
-  --white:#f8f5ec;
+:root{
+  --ink:#211d3c;
+  --night:#17152d;
+  --panel:#242142;
+  --panel2:#302b53;
+  --yellow:#ffe66d;
+  --orange:#ff956b;
+  --pink:#ff75b9;
+  --blue:#72d9ff;
+  --mint:#8df0c5;
+  --purple:#b69bff;
+  --white:#fffaf0;
+  --muted:#b9b4d3;
+  --line:rgba(255,255,255,.13);
+  --shadow:0 12px 30px rgba(0,0,0,.22);
 }
-
-* {box-sizing:border-box}
-body {
+*{box-sizing:border-box}
+body{
   margin:0;
-  color:var(--ink);
+  color:var(--white);
+  font-family:'Nunito',sans-serif;
   background:
-    radial-gradient(circle at 10% 15%,#d8d4c5 0 1px,transparent 2px),
-    radial-gradient(circle at 85% 75%,#d8d4c5 0 1px,transparent 2px),
-    var(--paper);
-  background-size:19px 19px,27px 27px,auto;
-  font-family:'DM Sans',sans-serif;
+    radial-gradient(ellipse at 10% 0%,rgba(255,117,185,.2),transparent 35%),
+    radial-gradient(ellipse at 90% 10%,rgba(114,217,255,.18),transparent 32%),
+    radial-gradient(ellipse at 55% 100%,rgba(182,155,255,.17),transparent 35%),
+    var(--night);
   min-height:100vh;
   overflow-x:hidden;
 }
-body:before {
+body:before{
   content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  opacity:.13;
-  z-index:10;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+  position:fixed;inset:0;pointer-events:none;z-index:-1;
+  opacity:.2;
+  background-image:radial-gradient(#fff 1px,transparent 1px);
+  background-size:34px 34px;
 }
-button {font:inherit;cursor:pointer}
-
-.page {
-  max-width:1200px;
-  margin:auto;
-  padding:26px 24px 50px;
-  position:relative;
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;padding:17px clamp(14px,4vw,48px);
+  border-bottom:1px solid var(--line);
+  background:rgba(23,21,45,.72);backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:10;
 }
-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:20px;
-  border-bottom:2px solid var(--ink);
-  padding-bottom:18px;
-  margin-bottom:24px;
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{
+  width:43px;height:43px;border-radius:15px;
+  display:grid;place-items:center;font-size:25px;
+  background:var(--yellow);color:var(--ink);
+  transform:rotate(-7deg);box-shadow:4px 4px 0 var(--orange);
 }
-.eyebrow {
-  font-family:'DM Mono',monospace;
-  text-transform:uppercase;
-  letter-spacing:2px;
-  font-size:10px;
-  color:var(--rust);
-  margin-bottom:8px;
+.brand-name{font-size:20px;font-weight:1000;letter-spacing:-.8px}
+.brand-name span{color:var(--yellow)}
+.brand-sub{font:10px 'DM Mono',monospace;color:var(--muted);letter-spacing:1.6px}
+.top-actions{display:flex;align-items:center;gap:9px}
+.pill{
+  font:10px 'DM Mono',monospace;letter-spacing:1px;
+  border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--muted)
 }
-h1 {
-  font-size:clamp(32px,6vw,54px);
-  line-height:.95;
-  letter-spacing:-3px;
-  margin:0;
-  font-weight:800;
+.sound-btn{
+  background:var(--panel2);color:var(--white);border:1px solid var(--line);
+  border-radius:13px;padding:9px 12px;font-weight:800
 }
-h1 span {color:var(--sage)}
-.subtitle {
-  font-family:'Kalam',cursive;
-  color:var(--muted);
-  font-size:16px;
-  margin-top:9px;
+.sound-btn.active{background:var(--yellow);color:var(--ink)}
+main{width:min(1450px,100%);margin:auto;padding:28px clamp(13px,3vw,38px) 55px}
+.hero{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:20px;margin-bottom:24px;flex-wrap:wrap
 }
-.header-right {
-  text-align:right;
-  font-family:'DM Mono',monospace;
-  font-size:10px;
-  color:var(--muted);
-  line-height:1.8;
+.eyebrow{font:11px 'DM Mono',monospace;color:var(--mint);letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,55px);line-height:.98;letter-spacing:-2.5px;margin:8px 0}
+h1 em{font-style:normal;color:var(--yellow)}
+.hero p{margin:10px 0 0;color:var(--muted);max-width:550px;line-height:1.55}
+.level-card{
+  background:var(--yellow);color:var(--ink);border-radius:17px;
+  padding:12px 17px;box-shadow:5px 5px 0 var(--orange);transform:rotate(2deg);
+  min-width:135px;text-align:center
 }
-.stamp {
-  display:inline-block;
-  border:1px solid var(--rust);
-  color:var(--rust);
-  padding:5px 9px;
-  transform:rotate(3deg);
-  margin-bottom:7px;
-  font-size:10px;
+.level-card small{display:block;font:10px 'DM Mono',monospace;letter-spacing:1px}
+.level-card strong{font-size:20px;font-weight:1000}
+.toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;margin-bottom:17px
 }
-.section-heading {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin:25px 0 12px;
-  gap:10px;
+.exercise-info{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 11px;
+  border-radius:30px;font:10px 'DM Mono',monospace;letter-spacing:.4px;
+  background:var(--panel);border:1px solid var(--line);color:var(--muted)
 }
-.section-heading h2 {
-  font-size:15px;
-  text-transform:uppercase;
-  letter-spacing:1.5px;
-  margin:0;
+.tag strong{color:var(--white)}
+.tag.color{color:var(--yellow);border-color:rgba(255,230,109,.35)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  border-radius:13px;padding:11px 15px;font-weight:900;font-size:12px;
+  transition:transform .15s,filter .15s;box-shadow:0 4px 0 rgba(0,0,0,.22)
 }
-.section-heading small {
-  color:var(--muted);
-  font-family:'DM Mono',monospace;
-  font-size:10px;
+.btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-pink{background:var(--pink);color:var(--ink)}
+.btn-blue{background:var(--blue);color:var(--ink)}
+.btn-ghost{background:var(--panel2);color:var(--white);border:1px solid var(--line)}
+.workspace{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:16px;align-items:stretch
 }
-.panel {
-  background:rgba(248,245,236,.76);
-  border:1px solid var(--line);
-  border-radius:5px;
-  padding:14px;
-  box-shadow:3px 4px 0 rgba(75,70,55,.07);
-  position:relative;
+.panel{
+  background:linear-gradient(145deg,rgba(48,43,83,.95),rgba(34,31,65,.97));
+  border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:var(--shadow);min-width:0
 }
-.panel-title {
-  font-family:'DM Mono',monospace;
-  font-size:10px;
-  letter-spacing:1px;
-  text-transform:uppercase;
-  color:var(--muted);
-  margin-bottom:10px;
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:15px 17px;border-bottom:1px solid var(--line)
 }
-
-/* MAIN SIDE-BY-SIDE WORKSPACE */
-.workspace {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:15px;
+.panel-title{font-size:15px;font-weight:1000}
+.panel-title small{
+  display:block;font:9px 'DM Mono',monospace;letter-spacing:1.2px;
+  color:var(--muted);margin-top:3px
 }
-.image-frame,.canvas-wrap {
-  width:100%;
-  aspect-ratio:4/3;
-  background:#d9d3c4;
-  overflow:hidden;
-  border:1px solid var(--line);
-  position:relative;
+.panel-number{
+  display:grid;place-items:center;width:29px;height:29px;border-radius:10px;
+  background:var(--yellow);color:var(--ink);font:12px 'DM Mono',monospace
 }
-.image-frame img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:block;
-  filter:grayscale(1);
+.canvas-wrap{padding:13px;position:relative}
+.canvas-stage{
+  background:#17152d;border:1px solid var(--line);border-radius:13px;
+  overflow:hidden;position:relative;width:100%;aspect-ratio:4/3;
+  display:grid;place-items:center
 }
-.canvas-wrap {
-  background:#e1dccf;
-  touch-action:none;
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.reference-img{
+  width:100%;height:100%;object-fit:cover;display:none;
+  position:absolute;inset:0
 }
-#drawCanvas {
-  display:block;
-  width:100%;
-  height:100%;
-  touch-action:none;
-  cursor:crosshair;
+.reference-placeholder{
+  position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--muted);font-size:13px;text-align:center;padding:20px
 }
-.canvas-note {
-  position:absolute;
-  bottom:8px;
-  left:10px;
-  font-family:'DM Mono',monospace;
-  font-size:9px;
-  color:#777;
-  pointer-events:none;
-  background:rgba(248,245,236,.8);
-  padding:3px 5px;
+#referenceCanvas{position:absolute;inset:0;width:100%;height:100%;display:none}
+.canvas-caption{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;padding:10px 2px 0;color:var(--muted);font:10px 'DM Mono',monospace
 }
-.reference-note {
-  font-family:'Kalam',cursive;
-  font-size:13px;
-  color:var(--muted);
-  margin-top:9px;
+.drawing-stage{cursor:crosshair}
+.tools{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;padding:0 14px 14px
 }
-.controls {
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:8px;
-  margin-top:12px;
+.swatches{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.swatch{
+  width:34px;height:34px;border-radius:11px;border:2px solid rgba(255,255,255,.28);
+  box-shadow:0 3px 0 rgba(0,0,0,.2);position:relative
 }
-.btn {
-  border:1px solid var(--ink);
-  background:transparent;
-  color:var(--ink);
-  padding:9px 13px;
-  font-size:11px;
-  font-weight:700;
-  transition:.15s;
+.swatch.selected{outline:3px solid var(--yellow);outline-offset:3px;transform:translateY(-2px)}
+.swatch-label{font:9px 'DM Mono',monospace;color:var(--muted);margin-right:3px}
+.tool-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.tool-btn{
+  background:var(--panel2);color:var(--white);border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;font-size:11px;font-weight:800
 }
-.btn:hover,.btn.active {
-  background:var(--ink);
-  color:var(--white);
+.tool-btn.selected{background:var(--pink);color:var(--ink)}
+.size-control{
+  display:flex;align-items:center;gap:8px;padding:0 15px 15px;
+  font:10px 'DM Mono',monospace;color:var(--muted)
 }
-.btn.primary {
-  background:var(--sage);
-  border-color:var(--sage);
-  color:white;
+input[type=range]{accent-color:var(--yellow);width:125px}
+.instructions{
+  margin-top:17px;padding:15px 18px;border-radius:17px;
+  background:linear-gradient(100deg,rgba(255,230,109,.13),rgba(255,117,185,.1));
+  border:1px solid rgba(255,230,109,.2);display:flex;gap:13px;align-items:center
 }
-.btn.primary:hover {background:#697a62}
-.btn.rust {
-  background:var(--rust);
-  border-color:var(--rust);
-  color:white;
+.instruction-icon{font-size:25px}
+.instructions strong{display:block;color:var(--yellow);font-size:13px}
+.instructions p{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.results{display:none;margin-top:27px;animation:rise .5s ease}
+.results.show{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.results-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:15px}
+.results-heading h2{font-size:27px;margin:5px 0 0;letter-spacing:-1px}
+.results-heading p{color:var(--muted);font-size:12px;margin:5px 0 0}
+.score-card{
+  background:var(--yellow);color:var(--ink);border-radius:16px;
+  padding:10px 17px;text-align:center;min-width:110px;transform:rotate(-2deg)
 }
-.tool-btn {
-  width:37px;
-  height:37px;
-  display:grid;
-  place-items:center;
-  border:1px solid var(--line);
-  background:var(--white);
-  font-size:17px;
+.score-card small{display:block;font:10px 'DM Mono',monospace}
+.score-card strong{font-size:29px;font-weight:1000}
+.maps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.map-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:17px;
+  padding:12px;min-width:0
 }
-.tool-btn.active {
-  background:var(--sage);
-  border-color:var(--sage);
-  color:white;
+.map-card h3{font-size:12px;margin:0 0 3px}
+.map-card p{font-size:10px;color:var(--muted);margin:0 0 9px}
+.map-card canvas{width:100%;aspect-ratio:4/3;border-radius:10px;background:#111}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.legend span{font:9px 'DM Mono',monospace;color:var(--muted);display:flex;align-items:center;gap:4px}
+.dot{width:8px;height:8px;border-radius:3px;display:inline-block}
+.critique{
+  margin-top:16px;background:var(--panel);border:1px solid var(--line);
+  border-radius:19px;padding:18px
 }
-.control-label {
-  font-family:'DM Mono',monospace;
-  font-size:10px;
-  color:var(--muted);
+.critique-head{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.critique-head span{font-size:20px}
+.critique-head h3{margin:0;font-size:16px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.stat{
+  background:var(--panel2);border-radius:13px;padding:12px;
+  border:1px solid var(--line);min-width:0
 }
-input[type=range] {
-  accent-color:var(--sage);
-  width:90px;
+.stat small{display:block;font:9px 'DM Mono',monospace;color:var(--muted);line-height:1.4}
+.stat strong{display:block;font-size:21px;margin-top:5px}
+.stat em{font-style:normal;font-size:10px;color:var(--muted)}
+.feedback{
+  margin-top:13px;padding:14px;border-radius:13px;
+  background:rgba(141,240,197,.09);border-left:3px solid var(--mint)
 }
-.value-palette {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:13px;
+.feedback strong{color:var(--mint);font-size:12px}
+.feedback p{color:var(--white);font-size:13px;line-height:1.6;margin:5px 0 0}
+.next-task{
+  margin-top:10px;padding:14px;border-radius:13px;
+  background:rgba(255,117,185,.09);border-left:3px solid var(--pink)
 }
-.swatch-wrap {padding-bottom:17px}
-.swatch {
-  width:43px;
-  height:43px;
-  border:2px solid rgba(48,52,47,.12);
-  position:relative;
-  cursor:pointer;
+.next-task strong{color:var(--pink);font-size:12px}
+.next-task p{font-size:13px;line-height:1.6;margin:5px 0 0;color:var(--white)}
+.footer{
+  text-align:center;color:var(--muted);font:9px 'DM Mono',monospace;
+  letter-spacing:1px;margin-top:35px
 }
-.swatch.active {
-  outline:2px solid var(--rust);
-  outline-offset:3px;
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
+  background:var(--yellow);color:var(--ink);font-weight:900;
+  padding:12px 18px;border-radius:13px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:30;box-shadow:var(--shadow);font-size:12px
 }
-.swatch small {
-  position:absolute;
-  top:47px;
-  left:50%;
-  transform:translateX(-50%);
-  font-family:'DM Mono',monospace;
-  font-size:9px;
-  color:var(--muted);
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){
+  .workspace{grid-template-columns:1fr}
+  .maps-grid{grid-template-columns:1fr 1fr}
+  .map-card:last-child{grid-column:1/-1}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topbar{padding:12px 14px}
+  .brand-name{font-size:17px}
+  .pill{display:none}
 }
-
-/* RESULTS */
-.results {
-  display:none;
-  margin-top:30px;
-  border-top:2px solid var(--ink);
-  padding-top:5px;
-}
-.results.show {display:block}
-.result-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:13px;
-}
-.result-card {
-  background:var(--white);
-  border:1px solid var(--line);
-  padding:12px;
-}
-.result-card h3 {
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:1px;
-  margin:0 0 9px;
-}
-.result-card canvas {
-  width:100%;
-  aspect-ratio:4/3;
-  display:block;
-  image-rendering:pixelated;
-  border:1px solid var(--line);
-}
-.legend {
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin-top:10px;
-  font-family:'DM Mono',monospace;
-  font-size:9px;
-  color:var(--muted);
-}
-.dot {
-  display:inline-block;
-  width:9px;
-  height:9px;
-  margin-right:4px;
-  vertical-align:middle;
-}
-.critique {
-  margin-top:18px;
-  padding:18px;
-  background:#e4e5d8;
-  border-left:4px solid var(--sage);
-}
-.critique h3 {
-  font-family:'Kalam',cursive;
-  font-size:22px;
-  margin:0 0 8px;
-}
-.critique p {
-  font-size:13px;
-  line-height:1.65;
-  margin:8px 0;
-}
-.metric-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-top:14px;
-}
-.metric {
-  background:rgba(255,255,255,.5);
-  padding:11px;
-}
-.metric strong {
-  display:block;
-  font-family:'DM Mono',monospace;
-  font-size:23px;
-  margin-bottom:3px;
-}
-.metric span {
-  color:var(--muted);
-  font-size:10px;
-}
-.bar-row {
-  display:grid;
-  grid-template-columns:65px 1fr 65px;
-  gap:8px;
-  align-items:center;
-  font-size:10px;
-  margin:9px 0;
-}
-.bar {
-  height:9px;
-  background:#d8d4c7;
-}
-.bar-fill {
-  height:100%;
-  background:var(--sage);
-}
-.audio-control {
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-footer {
-  text-align:center;
-  margin-top:35px;
-  font-family:'Kalam',cursive;
-  color:var(--muted);
-  font-size:14px;
-}
-
-@media(max-width:650px) {
-  .page {padding:18px 12px 35px}
-  header {margin-bottom:16px}
-  .header-right {font-size:8px}
-  .workspace {gap:8px}
-  .panel {padding:8px}
-  .panel-title {font-size:9px}
-  .controls {gap:5px}
-  .btn {padding:8px 9px;font-size:10px}
-  .result-grid {grid-template-columns:1fr}
-  .metric-grid {grid-template-columns:repeat(3,1fr)}
-  .metric strong {font-size:18px}
-  .section-heading {margin-top:20px}
-  .swatch {width:34px;height:34px}
-  .swatch small {top:38px}
+@media(max-width:420px){
+  .maps-grid{grid-template-columns:1fr}
+  .map-card:last-child{grid-column:auto}
+  .tools{align-items:flex-start}
+  .action-row .btn{padding:10px 11px}
 }
 </style>
 </head>
-
 <body>
-<div class="page">
 
-<header>
-  <div>
-    <div class="eyebrow">A little practice goes a long way · No. 003</div>
-    <h1>VALUE <span>LAB.</span></h1>
-    <div class="subtitle">A sketchbook for learning to really see.</div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">☀</div>
+    <div>
+      <div class="brand-name">VALUE <span>LAB</span></div>
+      <div class="brand-sub">THE SUNSHINE ARCADE</div>
+    </div>
   </div>
-  <div class="header-right">
-    <div class="stamp">ARTIST'S SKETCHBOOK</div><br>
-    FOUR VALUES<br>
-    ONE LIGHT SOURCE<br>
-    ENDLESS POSSIBILITIES
+  <div class="top-actions">
+    <div class="pill">ARTIST TRAINING MODE</div>
+    <button class="sound-btn" id="soundButton">♫ SOUND OFF</button>
   </div>
 </header>
 
-<div class="section-heading">
-  <h2>01 / Today's study</h2>
-  <small>Observe. Simplify. Translate.</small>
-</div>
-
-<div class="panel">
-  <div class="workspace">
-
+<main>
+  <section class="hero">
     <div>
-      <div class="panel-title">01 — Reference photograph</div>
-      <div class="image-frame">
-        <img id="referenceImage" crossorigin="anonymous" alt="Grayscale reference">
-      </div>
-      <div class="reference-note">Look for the big shapes. Ignore the details.</div>
+      <div class="eyebrow">✦ TRAIN YOUR EYE · NOT YOUR PATIENCE</div>
+      <h1>See the light.<br><em>Get the values right.</em></h1>
+      <p>Study a reference, simplify it into four values, and see how accurately you can translate what you observe.</p>
     </div>
+    <div class="level-card">
+      <small>YOUR CURRENT MISSION</small>
+      <strong>VALUE QUEST ✦</strong>
+    </div>
+  </section>
 
-    <div>
-      <div class="panel-title">02 — Your value study</div>
+  <div class="toolbar">
+    <div class="exercise-info">
+      <div class="tag">ROUND <strong id="roundNumber">01</strong></div>
+      <div class="tag color" id="referenceType">✦ COLOUR STUDY</div>
+      <div class="tag">4 VALUE GROUPS</div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-ghost" id="newReference">↻ NEW REFERENCE</button>
+      <button class="btn btn-yellow" id="checkButton">CHECK MY STUDY ✦</button>
+    </div>
+  </div>
+
+  <section class="workspace">
+    <article class="panel">
+      <div class="panel-head">
+        <div class="panel-title">THE REFERENCE<small>OBSERVE · ANALYSE · SIMPLIFY</small></div>
+        <div class="panel-number">01</div>
+      </div>
       <div class="canvas-wrap">
-        <canvas id="drawCanvas" width="800" height="600"></canvas>
-        <div class="canvas-note">SQUARE BRUSH · 4 VALUES</div>
+        <div class="canvas-stage" id="referenceStage">
+          <div class="reference-placeholder" id="placeholder">Loading your reference... ☀</div>
+          <img class="reference-img" id="referenceImage" alt="Random art study reference">
+          <canvas id="referenceCanvas" width="600" height="450"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span id="referenceCaption">REFERENCE PHOTO</span>
+          <span>4:3 FORMAT</span>
+        </div>
       </div>
-      <div class="reference-note">Block in the values. Don't render.</div>
-    </div>
+    </article>
 
+    <article class="panel">
+      <div class="panel-head">
+        <div class="panel-title">YOUR VALUE STUDY<small>PAINT WITH FOUR VALUES ONLY</small></div>
+        <div class="panel-number">02</div>
+      </div>
+      <div class="canvas-wrap">
+        <div class="canvas-stage drawing-stage">
+          <canvas id="drawingCanvas" width="600" height="450"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>YOUR CANVAS</span>
+          <span id="selectedToneLabel">SELECTED: LIGHT</span>
+        </div>
+      </div>
+      <div class="tools">
+        <div class="swatches">
+          <span class="swatch-label">VALUES</span>
+          <button class="swatch selected" data-tone="0" style="background:#f5f0df" aria-label="Light"></button>
+          <button class="swatch" data-tone="1" style="background:#b9b5aa" aria-label="Light midtone"></button>
+          <button class="swatch" data-tone="2" style="background:#77756f" aria-label="Dark midtone"></button>
+          <button class="swatch" data-tone="3" style="background:#292832" aria-label="Dark"></button>
+        </div>
+        <div class="tool-buttons">
+          <button class="tool-btn selected" id="brushTool">▰ Brush</button>
+          <button class="tool-btn" id="eraserTool">⌫ Eraser</button>
+          <button class="tool-btn" id="undoButton">↶ Undo</button>
+          <button class="tool-btn" id="clearButton">✕ Clear</button>
+        </div>
+      </div>
+      <div class="size-control">
+        <span>BRUSH SIZE</span>
+        <input type="range" id="brushSize" min="4" max="65" value="20">
+        <span id="brushSizeLabel">20 px</span>
+      </div>
+    </article>
+  </section>
+
+  <div class="instructions">
+    <div class="instruction-icon">🎨</div>
+    <div>
+      <strong>THE CHALLENGE</strong>
+      <p>Ignore the details. Look for the big shapes of light and shadow. Use only the four swatches to recreate the reference. Your value map stays hidden until you submit.</p>
+    </div>
   </div>
 
-  <div class="value-palette">
-    <div class="swatch-wrap">
-      <div class="swatch active" data-value="0" style="background:#eee9dc"></div>
-      <small>01 · LIGHT</small>
-    </div>
-    <div class="swatch-wrap">
-      <div class="swatch" data-value="1" style="background:#bdb8a9"></div>
-      <small>02 · MID-LIGHT</small>
-    </div>
-    <div class="swatch-wrap">
-      <div class="swatch" data-value="2" style="background:#77786e"></div>
-      <small>03 · MID-DARK</small>
-    </div>
-    <div class="swatch-wrap">
-      <div class="swatch" data-value="3" style="background:#30342f"></div>
-      <small>04 · DARK</small>
-    </div>
-  </div>
-
-  <div class="controls">
-    <button class="tool-btn active" id="brushBtn" title="Brush">▦</button>
-    <button class="tool-btn" id="eraserBtn" title="Eraser">⌫</button>
-    <span class="control-label">Brush size</span>
-    <input type="range" id="brushSize" min="8" max="100" value="35">
-    <span class="control-label" id="sizeLabel">35 px</span>
-    <button class="btn" id="undoBtn">↶ Undo</button>
-    <button class="btn" id="clearBtn">Clear</button>
-    <button class="btn rust" id="checkBtn">Check my values →</button>
-  </div>
-
-  <div class="controls">
-    <button class="btn primary" id="newReference">↻ New reference</button>
-    <span class="control-label">A new image means a new challenge.</span>
-  </div>
-</div>
-
-<!-- RESULTS ARE HIDDEN UNTIL CHECKING -->
-<div class="results" id="results">
-  <div class="section-heading">
-    <h2>02 / The comparison</h2>
-    <small>Now you can see the answer.</small>
-  </div>
-
-  <div class="result-grid">
-    <div class="result-card">
-      <h3>Reference — four values</h3>
-      <canvas id="refMap" width="400" height="300"></canvas>
-      <div class="legend">The target value distribution</div>
-    </div>
-
-    <div class="result-card">
-      <h3>Your study — four values</h3>
-      <canvas id="studyMap" width="400" height="300"></canvas>
-      <div class="legend">What you actually painted</div>
-    </div>
-
-    <div class="result-card">
-      <h3>Mismatch map</h3>
-      <canvas id="mismatchMap" width="400" height="300"></canvas>
-      <div class="legend">
-        <span><i class="dot" style="background:#82917a"></i>Correct</span>
-        <span><i class="dot" style="background:#bd7058"></i>Too light</span>
-        <span><i class="dot" style="background:#8099a4"></i>Too dark</span>
-        <span><i class="dot" style="background:#eee9dc"></i>Unpainted</span>
+  <section class="results" id="results">
+    <div class="results-heading">
+      <div>
+        <div class="eyebrow">✦ MISSION DEBRIEF</div>
+        <h2>Let's see what your eye caught.</h2>
+        <p>Compare the value structure, not the tiny details.</p>
+      </div>
+      <div class="score-card">
+        <small>VALUE MATCH</small>
+        <strong id="scoreValue">0%</strong>
       </div>
     </div>
-  </div>
 
-  <div class="critique">
-    <h3>Your value report ✳</h3>
-    <div id="critiqueText"></div>
-  </div>
-
-  <div class="controls">
-    <button class="btn primary" id="tryAgain">Back to my study</button>
-    <button class="btn" id="newAfterCheck">New reference ↻</button>
-  </div>
-</div>
-
-<div class="section-heading">
-  <h2>03 / Studio atmosphere</h2>
-  <small>A little background noise.</small>
-</div>
-
-<div class="panel">
-  <div class="controls">
-    <button class="btn" id="audioBtn">♫ Start ambient sound</button>
-    <div class="audio-control">
-      <span class="control-label">VOLUME</span>
-      <input type="range" id="volume" min="0" max="100" value="45">
+    <div class="maps-grid">
+      <div class="map-card">
+        <h3>01 · REFERENCE MAP</h3>
+        <p>The target four-value breakdown.</p>
+        <canvas id="referenceMap" width="600" height="450"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#f5f0df"></i>Light</span>
+          <span><i class="dot" style="background:#b9b5aa"></i>Mid</span>
+          <span><i class="dot" style="background:#77756f"></i>Dark mid</span>
+          <span><i class="dot" style="background:#292832"></i>Dark</span>
+        </div>
+      </div>
+      <div class="map-card">
+        <h3>02 · YOUR STUDY MAP</h3>
+        <p>Your drawing simplified into four values.</p>
+        <canvas id="studyMap" width="600" height="450"></canvas>
+      </div>
+      <div class="map-card">
+        <h3>03 · DIFFERENCE MAP</h3>
+        <p>Where your values match or drift.</p>
+        <canvas id="differenceMap" width="600" height="450"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#8df0c5"></i>Correct</span>
+          <span><i class="dot" style="background:#ff956b"></i>Too light</span>
+          <span><i class="dot" style="background:#72d9ff"></i>Too dark</span>
+          <span><i class="dot" style="background:#e9d9a7"></i>Unpainted</span>
+        </div>
+      </div>
     </div>
-    <span class="control-label" id="audioStatus">Sound off</span>
-  </div>
-</div>
 
-<footer>
-  "Learn to see the big shapes before you fall in love with the details."
-</footer>
+    <div class="critique">
+      <div class="critique-head"><span>🧠</span><h3>YOUR VALUE CRITIQUE</h3></div>
+      <div class="stats-grid">
+        <div class="stat"><small>PIXEL VALUE MATCH</small><strong id="matchStat">0%</strong><em>Overall accuracy</em></div>
+        <div class="stat"><small>CANVAS COVERAGE</small><strong id="coverageStat">0%</strong><em>Area painted</em></div>
+        <div class="stat"><small>TOO LIGHT</small><strong id="lightErrorStat">0%</strong><em>Of painted pixels</em></div>
+        <div class="stat"><small>TOO DARK</small><strong id="darkErrorStat">0%</strong><em>Of painted pixels</em></div>
+      </div>
+      <div class="feedback">
+        <strong>WHAT THE COMPARISON TELLS US</strong>
+        <p id="critiqueText"></p>
+      </div>
+      <div class="next-task">
+        <strong>YOUR NEXT EXERCISE</strong>
+        <p id="nextTask"></p>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:18px">
+      <button class="btn btn-yellow" id="nextRound">NEXT ROUND →</button>
+    </div>
+  </section>
 
-</div>
+  <div class="footer">MADE FOR ARTISTS WHO WANT TO SEE BETTER ✦ VALUE LAB</div>
+</main>
+
+<div class="toast" id="toast"></div>
 
 <script>
-const COLORS = ['#eee9dc','#bdb8a9','#77786e','#30342f'];
+(() => {
+  const $ = id => document.getElementById(id);
+  const tones = ['#f5f0df','#b9b5aa','#77756f','#292832'];
+  const toneLum = [238,170,105,42];
+  const refImg = $('referenceImage');
+  const refCanvas = $('referenceCanvas');
+  const refCtx = refCanvas.getContext('2d',{willReadFrequently:true});
+  const drawCanvas = $('drawingCanvas');
+  const drawCtx = drawCanvas.getContext('2d',{willReadFrequently:true});
+  const results = $('results');
+  const W = 600, H = 450;
+  let round = 1, selectedTone = 0, tool = 'brush', brushSize = 20;
+  let drawing = false, lastPoint = null, undoStack = [];
+  let referenceReady = false, isGrayscale = false, referenceData = null;
+  let audioContext = null, audioNodes = [], soundOn = false;
 
-const MISMATCH = {
-  correct:'#82917a',
-  light:'#bd7058',
-  dark:'#8099a4',
-  blank:'#eee9dc'
-};
+  function showToast(message){
+    const el=$('toast');el.textContent=message;el.classList.add('show');
+    clearTimeout(showToast.timer);
+    showToast.timer=setTimeout(()=>el.classList.remove('show'),2200);
+  }
 
-const refImg = document.getElementById('referenceImage');
-const drawCanvas = document.getElementById('drawCanvas');
-const drawCtx = drawCanvas.getContext('2d',{willReadFrequently:true});
+  function quantize(lum){
+    if(lum >= 202) return 0;
+    if(lum >= 137) return 1;
+    if(lum >= 77) return 2;
+    return 3;
+  }
 
-const W=800,H=600;
-const BG=COLORS[0];
+  function loadReference(){
+    referenceReady=false;
+    $('placeholder').style.display='grid';
+    $('placeholder').textContent='Finding your next reference... ☀';
+    refImg.style.display='none';
+    refCanvas.style.display='none';
+    $('referenceCaption').textContent='LOADING REFERENCE';
+    isGrayscale=Math.random()<.5;
+    $('referenceType').textContent=isGrayscale?'✦ BLACK & WHITE STUDY':'✦ COLOUR STUDY';
+    $('referenceType').style.color=isGrayscale?'var(--blue)':'var(--yellow)';
+    const seed='value-lab-'+Date.now()+'-'+Math.floor(Math.random()*99999);
+    refImg.crossOrigin='anonymous';
+    refImg.onload=()=>{
+      try{
+        refCtx.clearRect(0,0,W,H);
+        refCtx.drawImage(refImg,0,0,W,H);
+        if(isGrayscale){
+          const image=refCtx.getImageData(0,0,W,H);
+          const d=image.data;
+          for(let i=0;i<d.length;i+=4){
+            const y=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+            d[i]=d[i+1]=d[i+2]=y;
+          }
+          refCtx.putImageData(image,0,0);
+        }
+        referenceData=refCtx.getImageData(0,0,W,H);
+        referenceReady=true;
+        $('placeholder').style.display='none';
+        refImg.style.display='block';
+        $('referenceCaption').textContent=isGrayscale?'BLACK & WHITE PHOTO':'FULL COLOUR PHOTO';
+        clearDrawing();
+      }catch(e){
+        $('placeholder').style.display='grid';
+        $('placeholder').textContent='This image could not be analysed. Try another reference.';
+        showToast('Could not read this photo. Try a new reference.');
+      }
+    };
+    refImg.onerror=()=>{
+      $('placeholder').style.display='grid';
+      $('placeholder').textContent='Could not load the photo. Check your connection and try again.';
+      showToast('Reference failed to load.');
+    };
+    refImg.src='https://picsum.photos/seed/'+seed+'/900/675';
+  }
 
-let currentValue=0;
-let tool='brush';
-let brushSize=35;
-let drawing=false;
-let lastPoint=null;
-let undoStack=[];
-let referenceReady=false;
-let audioContext=null;
-let masterGain=null;
-let soundOn=false;
-
-const offscreen=document.createElement('canvas');
-offscreen.width=W;
-offscreen.height=H;
-const refCtx=offscreen.getContext('2d',{willReadFrequently:true});
-
-function hexToRgb(hex) {
-  const n=parseInt(hex.slice(1),16);
-  return {
-    r:(n>>16)&255,
-    g:(n>>8)&255,
-    b:n&255
-  };
-}
-
-function valueIndex(gray) {
-  if(gray>=200)return 0;
-  if(gray>=135)return 1;
-  if(gray>=75)return 2;
-  return 3;
-}
-
-function setCanvasBackground() {
-  drawCtx.fillStyle=BG;
-  drawCtx.fillRect(0,0,W,H);
-}
-
-function saveUndo() {
-  if(undoStack.length>=20)undoStack.shift();
-  undoStack.push(drawCtx.getImageData(0,0,W,H));
-}
-
-function undo() {
-  if(!undoStack.length)return;
-  drawCtx.putImageData(undoStack.pop(),0,0);
-}
-
-function loadReference() {
-  referenceReady=false;
-  document.getElementById('results').classList.remove('show');
-  refImg.src='https://picsum.photos/seed/valuelab-'+
-    Math.random().toString(36).slice(2)+'/800/600';
-}
-
-refImg.onload=()=>{
-  try {
-    refCtx.drawImage(refImg,0,0,W,H);
-    refCtx.getImageData(0,0,1,1);
-    referenceReady=true;
+  function clearDrawing(){
+    drawCtx.fillStyle='#292832';
+    drawCtx.fillRect(0,0,W,H);
     undoStack=[];
-    setCanvasBackground();
-  } catch(e) {
-    alert('The reference could not be processed. Please try again.');
+    results.classList.remove('show');
   }
-};
 
-refImg.onerror=()=>{
-  alert('Could not load the reference image. Check your internet connection.');
-};
+  function saveUndo(){
+    if(undoStack.length>=18)undoStack.shift();
+    undoStack.push(drawCtx.getImageData(0,0,W,H));
+  }
 
-function pointerPosition(e) {
-  const rect=drawCanvas.getBoundingClientRect();
-  return {
-    x:(e.clientX-rect.left)/rect.width*W,
-    y:(e.clientY-rect.top)/rect.height*H
-  };
-}
+  function canvasPoint(event){
+    const rect=drawCanvas.getBoundingClientRect();
+    return {
+      x:(event.clientX-rect.left)/rect.width*W,
+      y:(event.clientY-rect.top)/rect.height*H
+    };
+  }
 
-function paintAt(p) {
-  drawCtx.fillStyle=tool==='eraser'?BG:COLORS[currentValue];
-  drawCtx.fillRect(
-    p.x-brushSize/2,
-    p.y-brushSize/2,
-    brushSize,
-    brushSize
-  );
-}
+  function startDraw(e){
+    if(!referenceReady)return;
+    e.preventDefault();
+    drawing=true;lastPoint=canvasPoint(e);saveUndo();
+    drawCtx.lineCap='square';drawCtx.lineJoin='miter';
+    drawCtx.lineWidth=brushSize;
+    drawCtx.strokeStyle=tool==='eraser'?'#292832':tones[selectedTone];
+    drawCtx.fillStyle=drawCtx.strokeStyle;
+    drawCtx.fillRect(lastPoint.x-brushSize/2,lastPoint.y-brushSize/2,brushSize,brushSize);
+    try{drawCanvas.setPointerCapture(e.pointerId)}catch(err){}
+  }
 
-function paintLine(a,b) {
-  const dx=b.x-a.x,dy=b.y-a.y;
-  const distance=Math.sqrt(dx*dx+dy*dy);
-  const steps=Math.max(1,Math.ceil(distance/(brushSize*.25)));
+  function moveDraw(e){
+    if(!drawing)return;
+    e.preventDefault();
+    const p=canvasPoint(e);
+    drawCtx.lineCap='square';drawCtx.lineJoin='miter';
+    drawCtx.lineWidth=brushSize;
+    drawCtx.strokeStyle=tool==='eraser'?'#292832':tones[selectedTone];
+    drawCtx.beginPath();
+    drawCtx.moveTo(lastPoint.x,lastPoint.y);
+    drawCtx.lineTo(p.x,p.y);
+    drawCtx.stroke();
+    lastPoint=p;
+  }
 
-  for(let i=0;i<=steps;i++) {
-    const t=i/steps;
-    paintAt({
-      x:a.x+dx*t,
-      y:a.y+dy*t
+  function endDraw(){drawing=false;lastPoint=null}
+  drawCanvas.addEventListener('pointerdown',startDraw);
+  drawCanvas.addEventListener('pointermove',moveDraw);
+  drawCanvas.addEventListener('pointerup',endDraw);
+  drawCanvas.addEventListener('pointercancel',endDraw);
+  drawCanvas.addEventListener('lostpointercapture',endDraw);
+
+  document.querySelectorAll('.swatch').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      selectedTone=Number(btn.dataset.tone);
+      tool='brush';
+      document.querySelectorAll('.swatch').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      $('brushTool').classList.add('selected');
+      $('eraserTool').classList.remove('selected');
+      $('selectedToneLabel').textContent='SELECTED: '+['LIGHT','LIGHT MID','DARK MID','DARK'][selectedTone];
     });
-  }
-}
-
-drawCanvas.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  if(!referenceReady)return;
-
-  saveUndo();
-  drawing=true;
-  lastPoint=pointerPosition(e);
-  paintAt(lastPoint);
-  drawCanvas.setPointerCapture(e.pointerId);
-});
-
-drawCanvas.addEventListener('pointermove',e=>{
-  if(!drawing)return;
-  e.preventDefault();
-
-  const p=pointerPosition(e);
-  paintLine(lastPoint,p);
-  lastPoint=p;
-});
-
-function stopDrawing() {
-  drawing=false;
-  lastPoint=null;
-}
-drawCanvas.addEventListener('pointerup',stopDrawing);
-drawCanvas.addEventListener('pointercancel',stopDrawing);
-drawCanvas.addEventListener('lostpointercapture',stopDrawing);
-
-document.querySelectorAll('.swatch').forEach(el=>{
-  el.addEventListener('click',()=>{
-    currentValue=Number(el.dataset.value);
-    document.querySelectorAll('.swatch')
-      .forEach(s=>s.classList.remove('active'));
-    el.classList.add('active');
-    tool='brush';
-    updateTools();
   });
-});
 
-function updateTools() {
-  document.getElementById('brushBtn')
-    .classList.toggle('active',tool==='brush');
-  document.getElementById('eraserBtn')
-    .classList.toggle('active',tool==='eraser');
-}
-
-document.getElementById('brushBtn').onclick=()=>{
-  tool='brush';
-  updateTools();
-};
-
-document.getElementById('eraserBtn').onclick=()=>{
-  tool='eraser';
-  updateTools();
-};
-
-document.getElementById('undoBtn').onclick=undo;
-
-document.getElementById('clearBtn').onclick=()=>{
-  saveUndo();
-  setCanvasBackground();
-};
-
-document.getElementById('brushSize').oninput=e=>{
-  brushSize=Number(e.target.value);
-  document.getElementById('sizeLabel').textContent=brushSize+' px';
-};
-
-document.getElementById('newReference').onclick=loadReference;
-document.getElementById('newAfterCheck').onclick=loadReference;
-
-document.getElementById('tryAgain').onclick=()=>{
-  document.getElementById('results').classList.remove('show');
-  document.querySelector('.workspace')
-    .scrollIntoView({behavior:'smooth'});
-};
-
-/* RESULT MAPS */
-
-function makeResultMap(canvas,mode) {
-  const ctx=canvas.getContext('2d');
-  const ref=refCtx.getImageData(0,0,W,H).data;
-  const study=drawCtx.getImageData(0,0,W,H).data;
-  const out=ctx.createImageData(canvas.width,canvas.height);
-
-  const cols=canvas.width;
-  const rows=canvas.height;
-
-  const counts=Array(4).fill(0);
-  const predicted=Array(4).fill(0);
-  const confusion=Array.from(
-    {length:4},
-    ()=>Array(4).fill(0)
-  );
-
-  let correct=0,painted=0,tooLight=0,tooDark=0;
-
-  for(let y=0;y<rows;y++) {
-    for(let x=0;x<cols;x++) {
-      const sx=Math.floor(x/cols*W);
-      const sy=Math.floor(y/rows*H);
-      const si=(sy*W+sx)*4;
-      const oi=(y*cols+x)*4;
-
-      const rg=.299*ref[si]+.587*ref[si+1]+.114*ref[si+2];
-      const sg=.299*study[si]+.587*study[si+1]+.114*study[si+2];
-
-      const r=valueIndex(rg);
-      const s=valueIndex(sg);
-
-      counts[r]++;
-
-      const isPainted=sg<235;
-
-      if(isPainted) {
-        painted++;
-        predicted[s]++;
-        confusion[r][s]++;
-      }
-
-      let color;
-
-      if(mode==='ref') {
-        color=COLORS[r];
-      } else if(mode==='study') {
-        color=COLORS[s];
-      } else if(!isPainted) {
-        color=MISMATCH.blank;
-      } else if(r===s) {
-        color=MISMATCH.correct;
-        correct++;
-      } else if(s<r) {
-        color=MISMATCH.light;
-        tooLight++;
-      } else {
-        color=MISMATCH.dark;
-        tooDark++;
-      }
-
-      const rgb=hexToRgb(color);
-      out.data[oi]=rgb.r;
-      out.data[oi+1]=rgb.g;
-      out.data[oi+2]=rgb.b;
-      out.data[oi+3]=255;
-    }
-  }
-
-  ctx.putImageData(out,0,0);
-
-  return {
-    counts,predicted,confusion,
-    correct,painted,tooLight,tooDark,
-    total:rows*cols
+  $('brushTool').onclick=()=>{
+    tool='brush';$('brushTool').classList.add('selected');$('eraserTool').classList.remove('selected');
   };
-}
+  $('eraserTool').onclick=()=>{
+    tool='eraser';$('eraserTool').classList.add('selected');$('brushTool').classList.remove('selected');
+  };
+  $('brushSize').oninput=e=>{
+    brushSize=Number(e.target.value);$('brushSizeLabel').textContent=brushSize+' px';
+  };
+  $('undoButton').onclick=()=>{
+    if(!undoStack.length){showToast('Nothing to undo yet.');return}
+    drawCtx.putImageData(undoStack.pop(),0,0);
+  };
+  $('clearButton').onclick=()=>{
+    if(!confirm('Clear your study and start again?'))return;
+    clearDrawing();showToast('Fresh canvas. Go again!');
+  };
 
-function buildCritique(data) {
-  const {
-    counts,predicted,confusion,
-    correct,painted,tooLight,tooDark,total
-  }=data;
-
-  const coverage=painted/total*100;
-  const accuracy=painted?correct/painted*100:0;
-
-  const pairs=[];
-
-  for(let r=0;r<4;r++) {
-    for(let s=0;s<4;s++) {
-      if(r!==s && confusion[r][s]>0) {
-        pairs.push({r,s,n:confusion[r][s]});
+  function drawMap(canvas,data,mode){
+    const ctx=canvas.getContext('2d');
+    const out=ctx.createImageData(W,H);
+    const src=data.data, dst=out.data;
+    for(let i=0;i<src.length;i+=4){
+      let col;
+      if(mode==='reference'){
+        col=tones[quantize(.2126*src[i]+.7152*src[i+1]+.0722*src[i+2])];
+      }else{
+        col=tones[quantize(.2126*src[i]+.7152*src[i+1]+.0722*src[i+2])];
       }
+      const rgb=hexToRgb(col);
+      dst[i]=rgb.r;dst[i+1]=rgb.g;dst[i+2]=rgb.b;dst[i+3]=255;
     }
+    ctx.putImageData(out,0,0);
   }
 
-  pairs.sort((a,b)=>b.n-a.n);
-
-  const names=['light','light-mid','dark-mid','dark'];
-  const labels=['Light','Light-mid','Dark-mid','Dark'];
-
-  let confusionText='Your value placement is fairly consistent.';
-
-  if(pairs.length) {
-    const p=pairs[0];
-    confusionText=
-      `Your most frequent confusion is <b>${names[p.r]}</b> areas being painted as <b>${names[p.s]}</b>.`;
+  function hexToRgb(hex){
+    const n=parseInt(hex.slice(1),16);
+    return {r:(n>>16)&255,g:(n>>8)&255,b:n&255};
   }
 
-  let biasText='Your light and dark errors are fairly balanced.';
+  function buildComparison(){
+    if(!referenceReady){showToast('Wait for your reference to load first.');return}
+    const ref=referenceData;
+    const study=drawCtx.getImageData(0,0,W,H);
+    const refD=ref.data, studyD=study.data;
+    const refMap=$('referenceMap').getContext('2d');
+    const studyMap=$('studyMap').getContext('2d');
+    const diffMap=$('differenceMap').getContext('2d');
+    const refOut=refMap.createImageData(W,H);
+    const studyOut=studyMap.createImageData(W,H);
+    const diffOut=diffMap.createImageData(W,H);
+    let correct=0,painted=0,tooLight=0,tooDark=0;
+    const total=W*H;
+    const counts=[0,0,0,0], targetCounts=[0,0,0,0];
+    for(let i=0;i<refD.length;i+=4){
+      const target=quantize(.2126*refD[i]+.7152*refD[i+1]+.0722*refD[i+2]);
+      const actualLum=.2126*studyD[i]+.7152*studyD[i+1]+.0722*studyD[i+2];
+      const actual=quantize(actualLum);
+      const isPainted=actualLum<225;
+      targetCounts[target]++;
+      const rc=hexToRgb(tones[target]);
+      refOut.data.set([rc.r,rc.g,rc.b,255],i);
+      const sc=hexToRgb(tones[actual]);
+      studyOut.data.set([sc.r,sc.g,sc.b,255],i);
+      if(isPainted){
+        painted++;counts[actual]++;
+        if(actual===target)correct++;
+        else if(actual<target)tooDark++;
+        else tooLight++;
+      }
+      let dc;
+      if(!isPainted)dc={r:233,g:217,b:167};
+      else if(actual===target)dc={r:141,g:240,b:197};
+      else if(actual>target)dc={r:255,g:149,b:107};
+      else dc={r:114,g:217,b:255};
+      diffOut.data.set([dc.r,dc.g,dc.b,255],i);
+    }
+    refMap.putImageData(refOut,0,0);
+    studyMap.putImageData(studyOut,0,0);
+    diffMap.putImageData(diffOut,0,0);
 
-  if(tooLight>tooDark*1.3 && tooLight>5) {
-    biasText='You are generally painting too light. Push your dark shapes further down the value scale.';
-  } else if(tooDark>tooLight*1.3 && tooDark>5) {
-    biasText='You are generally painting too dark. Preserve more of the lighter value groups.';
+    const coverage=painted/total*100;
+    const match=painted?correct/painted*100:0;
+    const lightPct=painted?tooLight/painted*100:0;
+    const darkPct=painted?tooDark/painted*100:0;
+    $('scoreValue').textContent=Math.round(match)+'%';
+    $('matchStat').textContent=Math.round(match)+'%';
+    $('coverageStat').textContent=Math.round(coverage)+'%';
+    $('lightErrorStat').textContent=Math.round(lightPct)+'%';
+    $('darkErrorStat').textContent=Math.round(darkPct)+'%';
+
+    const confusion=counts.map((n,i)=>({tone:i,count:n}));
+    const dominant=confusion.sort((a,b)=>b.count-a.count)[0];
+    const toneNames=['light','light-mid','dark-mid','dark'];
+    const dominantName=toneNames[dominant.tone];
+    let critique='';
+    if(coverage<25){
+      critique='Your canvas is still mostly unpainted. That makes it difficult to judge the accuracy of your value choices. Focus on blocking in the large shapes first, then compare the smaller areas.';
+    }else if(match>=85){
+      critique='Strong value grouping. Your painted areas are matching the reference very closely. The next challenge is to maintain this accuracy while working with smaller, more complex shapes.';
+    }else if(lightPct>darkPct+10){
+      critique='You are consistently choosing values that are lighter than the reference. This often happens when shadows are being softened or when midtones are mistaken for highlights. Push your shadow groups darker and compare the largest shapes first.';
+    }else if(darkPct>lightPct+10){
+      critique='Your study is leaning too dark. You may be grouping too many midtones with the shadow family. Look for reflected light and lighter planes before committing to the darker swatches.';
+    }else{
+      critique='Your errors are spread across both directions. Rather than changing individual brush marks, step back and compare the big value masses. Ask yourself whether each large shape belongs to the light family or the shadow family.';
+    }
+    critique+=' Your most-used value was '+dominantName+'.';
+    $('critiqueText').textContent=critique;
+
+    let task='';
+    if(coverage<50){
+      task='Repeat this study and aim to cover at least 80% of the canvas. Start with the largest shadow mass, then fill the light family. Do not detail anything yet.';
+    }else if(match<65){
+      task='Try a second pass with a strict rule: squint at the reference and identify only the three largest value shapes. Block those in before adding anything else.';
+    }else if(match<85){
+      task='Keep the same reference and redo the study with a smaller brush. Focus on the boundaries between the four value groups, not on adding texture.';
+    }else{
+      task='Excellent. Try a new reference with a more complicated lighting setup. Keep the same four-value limit and see whether you can maintain your grouping accuracy.';
+    }
+    $('nextTask').textContent=task;
+    results.classList.add('show');
+    results.scrollIntoView({behavior:'smooth',block:'start'});
   }
 
-  const refTotal=counts.reduce((a,b)=>a+b,0);
-  const studyTotal=predicted.reduce((a,b)=>a+b,0);
+  $('checkButton').onclick=buildComparison;
+  $('newReference').onclick=()=>{
+    round++;$('roundNumber').textContent=String(round).padStart(2,'0');
+    loadReference();showToast('A new reference is on its way!');
+  };
+  $('nextRound').onclick=()=>{
+    round++;$('roundNumber').textContent=String(round).padStart(2,'0');
+    loadReference();window.scrollTo({top:0,behavior:'smooth'});
+    showToast('New round. Fresh eyes!');
+  };
 
-  let distribution='';
-
-  for(let i=0;i<4;i++) {
-    const target=counts[i]/refTotal*100;
-    const actual=studyTotal?predicted[i]/studyTotal*100:0;
-    const delta=actual-target;
-
-    const comment=
-      delta>10?'Overused':
-      delta < -10?'Underused':'Close';
-
-    distribution+=`
-      <div class="bar-row">
-        <span>${labels[i]}</span>
-        <div class="bar">
-          <div class="bar-fill" style="width:${Math.min(100,actual)}%"></div>
-        </div>
-        <span>${comment}</span>
-      </div>`;
-  }
-
-  let nextExercise=
-    'For your next attempt, simplify the image into three large masses first. Then add the fourth value only where it makes a meaningful difference.';
-
-  if(tooLight>tooDark*1.3) {
-    nextExercise='Identify the five darkest areas in the reference. Block them in first, and resist lifting them into the middle values.';
-  } else if(tooDark>tooLight*1.3) {
-    nextExercise='Reserve the lightest value for the brightest planes. Avoid filling every empty space with a middle-dark tone.';
-  } else if(coverage<55) {
-    nextExercise='Focus on coverage. Fill the major value masses before worrying about small shapes or edges.';
-  } else if(pairs.length) {
-    const p=pairs[0];
-    nextExercise=`Isolate the ${names[p.r]} and ${names[p.s]} groups. Paint them as two separate flat shapes before adding the remaining values.`;
-  }
-
-  document.getElementById('critiqueText').innerHTML=`
-    <div class="metric-grid">
-      <div class="metric">
-        <strong>${Math.round(accuracy)}%</strong>
-        <span>Value match on painted pixels</span>
-      </div>
-      <div class="metric">
-        <strong>${Math.round(coverage)}%</strong>
-        <span>Canvas coverage</span>
-      </div>
-      <div class="metric">
-        <strong>${painted?Math.round(tooLight/painted*100):0}%</strong>
-        <span>Too-light errors</span>
-      </div>
-    </div>
-
-    <p><b>01 — Value confusion</b><br>${confusionText}</p>
-    <p><b>02 — Overall value bias</b><br>${biasText}</p>
-    <p><b>03 — Tone distribution</b><br>
-    These bars show how much of each value you used, compared with the reference.</p>
-
-    ${distribution}
-
-    <p><b>04 — Your next exercise</b><br>${nextExercise}</p>
-
-    <p style="font-size:10px;color:#777">
-    This is a pixel-based comparison, not an artistic judgement.
-    Brush edges and shape placement affect the score.
-    Use the maps to identify patterns, not as a grade.
-    </p>
-  `;
-}
-
-document.getElementById('checkBtn').onclick=()=>{
-  if(!referenceReady) {
-    alert('Wait for the reference image to load first.');
-    return;
-  }
-
-  const data=makeResultMap(
-    document.getElementById('refMap'),
-    'ref'
-  );
-
-  makeResultMap(
-    document.getElementById('studyMap'),
-    'study'
-  );
-
-  const mismatch=makeResultMap(
-    document.getElementById('mismatchMap'),
-    'mismatch'
-  );
-
-  buildCritique(mismatch);
-
-  document.getElementById('results').classList.add('show');
-
-  document.getElementById('results')
-    .scrollIntoView({behavior:'smooth'});
-};
-
-/* AMBIENT AUDIO */
-
-function startAudio() {
-  const AudioContextClass=
-    window.AudioContext||window.webkitAudioContext;
-
-  if(!AudioContextClass) {
-    document.getElementById('audioStatus').textContent='Audio unavailable';
-    return;
-  }
-
-  if(!audioContext) {
-    audioContext=new AudioContextClass();
-    masterGain=audioContext.createGain();
-    masterGain.gain.value=0;
-    masterGain.connect(audioContext.destination);
-
-    const frequencies=[110,164.81,220,261.63];
-
-    frequencies.forEach((freq,i)=>{
+  function startAudio(){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){showToast('Audio is not supported in this browser.');return}
+    audioContext=new AC();
+    const master=audioContext.createGain();
+    master.gain.value=.055;
+    master.connect(audioContext.destination);
+    const notes=[110,164.81,220,261.63];
+    notes.forEach((freq,i)=>{
       const osc=audioContext.createOscillator();
       const gain=audioContext.createGain();
-      const filter=audioContext.createBiquadFilter();
-
-      osc.type='sine';
+      osc.type=i===1?'triangle':'sine';
       osc.frequency.value=freq;
-      gain.gain.value=[.18,.11,.08,.045][i];
-      filter.type='lowpass';
-      filter.frequency.value=650;
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(masterGain);
-      osc.start();
+      gain.gain.value=i===0?.22:.07;
+      osc.connect(gain);gain.connect(master);osc.start();
+      audioNodes.push(osc,gain);
     });
-
-    const bufferSize=audioContext.sampleRate*2;
-    const buffer=audioContext.createBuffer(
-      1,bufferSize,audioContext.sampleRate
-    );
-
-    const channel=buffer.getChannelData(0);
-
-    for(let i=0;i<bufferSize;i++) {
-      channel[i]=(Math.random()*2-1)*.35;
-    }
-
+    const noiseBuffer=audioContext.createBuffer(1,audioContext.sampleRate*2,audioContext.sampleRate);
+    const channel=noiseBuffer.getChannelData(0);
+    for(let i=0;i<channel.length;i++)channel[i]=(Math.random()*2-1)*.12;
     const noise=audioContext.createBufferSource();
-    noise.buffer=buffer;
-    noise.loop=true;
-
-    const noiseFilter=audioContext.createBiquadFilter();
-    noiseFilter.type='lowpass';
-    noiseFilter.frequency.value=320;
-
-    const noiseGain=audioContext.createGain();
-    noiseGain.gain.value=.07;
-
-    noise.connect(noiseFilter);
-    noiseFilter.connect(noiseGain);
-    noiseGain.connect(masterGain);
-    noise.start();
+    noise.buffer=noiseBuffer;noise.loop=true;
+    const filter=audioContext.createBiquadFilter();
+    filter.type='lowpass';filter.frequency.value=350;
+    const noiseGain=audioContext.createGain();noiseGain.gain.value=.12;
+    noise.connect(filter);filter.connect(noiseGain);noiseGain.connect(master);
+    noise.start();audioNodes.push(noise,filter,noiseGain,master);
+    audioNodes.master=master;
   }
 
-  audioContext.resume();
-
-  const volume=Number(
-    document.getElementById('volume').value
-  )/100;
-
-  masterGain.gain.setTargetAtTime(
-    volume*.32,
-    audioContext.currentTime,
-    .2
-  );
-
-  soundOn=true;
-
-  document.getElementById('audioBtn').textContent='♫ Stop ambient sound';
-  document.getElementById('audioStatus').textContent='Sound on';
-}
-
-function stopAudio() {
-  if(audioContext && masterGain) {
-    masterGain.gain.setTargetAtTime(
-      0,audioContext.currentTime,.2
-    );
+  function stopAudio(){
+    if(audioContext){audioContext.close();audioContext=null;audioNodes=[]}
   }
 
-  soundOn=false;
-  document.getElementById('audioBtn').textContent='♫ Start ambient sound';
-  document.getElementById('audioStatus').textContent='Sound off';
-}
+  $('soundButton').onclick=()=>{
+    soundOn=!soundOn;
+    if(soundOn){
+      startAudio();
+      $('soundButton').textContent='♫ SOUND ON';
+      $('soundButton').classList.add('active');
+    }else{
+      stopAudio();
+      $('soundButton').textContent='♫ SOUND OFF';
+      $('soundButton').classList.remove('active');
+    }
+  };
 
-document.getElementById('audioBtn').onclick=()=>{
-  if(soundOn)stopAudio();
-  else startAudio();
-};
-
-document.getElementById('volume').oninput=e=>{
-  if(soundOn && masterGain && audioContext) {
-    const v=Number(e.target.value)/100;
-    masterGain.gain.setTargetAtTime(
-      v*.32,audioContext.currentTime,.1
-    );
-  }
-};
-
-setCanvasBackground();
-loadReference();
+  loadReference();
+})();
 </script>
 </body>
 </html>
